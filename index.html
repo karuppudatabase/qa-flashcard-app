@@ -25,13 +25,12 @@
     textarea.duplicate-border { border-color: #dc2626; background: #fef2f2; }
     .dup-hint { display: none; background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; padding: 8px 12px; border-radius: 6px; font-size: 13px; margin-bottom: 10px; }
 
-    /* Image Picker & Preview */
     .img-row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
     .img-row input[type="text"] { margin-bottom: 0; flex: 1; }
-    .btn-img { background: #f3f4f6; border: 1px solid #d1d5db; color: #374151; padding: 10px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .btn-img { background: #eff6ff; border: 1px solid #93c5fd; color: #1d4ed8; padding: 10px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
     .preview-box { display: none; position: relative; margin-bottom: 10px; }
-    .preview-box img { max-height: 160px; border-radius: 6px; border: 1px solid #d1d5db; display: block; }
-    .btn-clear-img { position: absolute; top: 6px; left: 6px; background: rgba(0,0,0,0.7); color: #fff; border: none; border-radius: 4px; padding: 3px 8px; font-size: 11px; cursor: pointer; }
+    .preview-box img { max-height: 140px; border-radius: 6px; border: 1px solid #d1d5db; display: block; }
+    .btn-clear-img { position: absolute; top: 6px; left: 6px; background: rgba(0,0,0,0.75); color: #fff; border: none; border-radius: 4px; padding: 3px 8px; font-size: 11px; cursor: pointer; }
 
     .btn-row { display: flex; gap: 8px; }
     button { border: none; padding: 10px 16px; border-radius: 6px; font-weight: 600; font-size: 14px; cursor: pointer; }
@@ -43,13 +42,12 @@
     .toolbar input { margin-bottom: 0; background: #fff; }
     .btn-refresh { background: #fff; border: 1px solid #d1d5db; color: #374151; padding: 0 14px; }
 
-    /* Study Cards */
     .qa-card { background: #ffffff; border-radius: 8px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; overflow: hidden; }
     .question-box { padding: 14px 16px; font-weight: 600; cursor: pointer; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; user-select: none; }
     .q-num { background: #eff6ff; color: #1d4ed8; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 5px; flex-shrink: 0; margin-top: 2px; }
     .q-content { flex: 1; }
     .q-text { line-height: 1.5; white-space: pre-wrap; }
-    .q-img { max-width: 100%; max-height: 240px; border-radius: 6px; margin-top: 10px; border: 1px solid #e5e7eb; display: block; }
+    .q-img { max-width: 100%; max-height: 220px; border-radius: 6px; margin-top: 10px; border: 1px solid #e5e7eb; display: block; }
     .icon { transition: transform 0.2s ease; font-size: 12px; color: #6b7280; margin-top: 4px; }
 
     .answer-box { display: none; padding: 14px 16px; background: #f0fdf4; border-top: 1px solid #bbf7d0; color: #166534; line-height: 1.5; }
@@ -62,7 +60,6 @@
     .btn-edit { background: #e0e7ff; color: #1d4ed8; }
     .btn-delete { background: #fee2e2; color: #b91c1c; }
 
-    /* Mock Test Cards */
     .test-card { background: #fff; padding: 16px; border-radius: 10px; margin-bottom: 14px; border: 1px solid #e5e7eb; }
     .option-btn { display: block; width: 100%; text-align: left; padding: 10px 12px; margin-top: 8px; background: #f9fafb; border: 1px solid #d1d5db; border-radius: 6px; font-weight: 500; color: #1f2937; }
     .option-btn.correct { background: #dcfce7; border-color: #22c55e; color: #14532d; font-weight: 700; }
@@ -86,12 +83,11 @@
     <div id="studyView">
       <div class="form-card">
         <input type="hidden" id="editIdx" value="" />
-        <textarea id="qInput" rows="4" placeholder="Paste question with options A, B, C, D..." oninput="checkDuplicate()"></textarea>
+        <textarea id="qInput" rows="4" placeholder="Enter question (with options A, B, C, D)..." oninput="checkDuplicate()"></textarea>
         <div class="dup-hint" id="dupHint"></div>
 
-        <!-- Optional Image Upload / URL -->
         <div class="img-row">
-          <input type="text" id="imgInput" placeholder="Image URL (optional) or pick photo →" oninput="updatePreview(this.value)" />
+          <input type="text" id="imgInput" placeholder="Image URL or upload photo →" oninput="updatePreview(this.value)" />
           <label class="btn-img">📷 Photo<input type="file" id="filePicker" accept="image/*" hidden onchange="handleImageFile(event)" /></label>
         </div>
         <div class="preview-box" id="previewBox">
@@ -99,7 +95,7 @@
           <button type="button" class="btn-clear-img" onclick="clearImage()">✕ Remove</button>
         </div>
 
-        <input type="text" id="aInput" placeholder="Enter correct answer (e.g. B) Reynolds Number)..." />
+        <input type="text" id="aInput" placeholder="Enter correct answer..." />
         <div class="btn-row">
           <button class="btn-primary" id="saveBtn" onclick="saveQA()">+ Save to Google Sheet</button>
           <button class="btn-cancel" id="cancelBtn" onclick="resetForm()">Cancel</button>
@@ -141,12 +137,16 @@
         const img = new Image();
         img.onload = function() {
           const canvas = document.createElement("canvas");
-          const maxW = 480;
+          const maxW = 240;
           const scale = Math.min(1, maxW / img.width);
           canvas.width = img.width * scale;
           canvas.height = img.height * scale;
           canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-          const compressed = canvas.toDataURL("image/jpeg", 0.6);
+          const compressed = canvas.toDataURL("image/jpeg", 0.45);
+          if (compressed.length > 45000) {
+            alert("Photo is still too large for Google Sheets. Try a smaller image or paste an image URL.");
+            return;
+          }
           document.getElementById("imgInput").value = compressed;
           updatePreview(compressed);
         };
@@ -182,16 +182,12 @@
       return allQuestions.findIndex((item, idx) => idx !== ignoreIdx && normalizeText(item.Question) === target);
     }
 
-    
-
-
     function checkDuplicate() {
       const qInput = document.getElementById("qInput");
       const dupHint = document.getElementById("dupHint");
       const saveBtn = document.getElementById("saveBtn");
       const editVal = document.getElementById("editIdx").value;
-      const ignoreIdx = editVal !== "" ? Number(editVal) : -1;
-      const dupIdx = findDuplicateIndex(qInput.value, ignoreIdx);
+      const dupIdx = findDuplicateIndex(qInput.value, editVal !== "" ? Number(editVal) : -1);
 
       if (dupIdx !== -1) {
         qInput.classList.add("duplicate-border");
@@ -225,22 +221,28 @@
         container.innerHTML = '<div class="status">No questions found.</div>';
         return;
       }
-      container.innerHTML = items.map(({ item, originalIdx }) => `
-        <div class="qa-card" id="card-${originalIdx}">
-          <div class="question-box" onclick="toggleBox(${originalIdx})">
-            <span class="q-num">#${originalIdx + 1}</span>
-            <span class="q-text">${escapeHTML(item.Question)}</span>
-            <span class="icon">▼</span>
-          </div>
-          <div class="answer-box">
-            <div class="a-text">Answer: ${escapeHTML(item.Answer)}</div>
-            <div class="card-actions">
-              <button class="btn-sm btn-edit" onclick="startEdit(${originalIdx})">Edit</button>
-              <button class="btn-sm btn-delete" onclick="deleteQA(${originalIdx})">Delete</button>
+      container.innerHTML = items.map(({ item, originalIdx }) => {
+        const imgTag = item.Image ? `<img class="q-img" src="${escapeHTML(item.Image)}" alt="Diagram" />` : "";
+        return `
+          <div class="qa-card" id="card-${originalIdx}">
+            <div class="question-box" onclick="toggleBox(${originalIdx})">
+              <span class="q-num">#${originalIdx + 1}</span>
+              <div class="q-content">
+                <div class="q-text">${escapeHTML(item.Question)}</div>
+                ${imgTag}
+              </div>
+              <span class="icon">▼</span>
+            </div>
+            <div class="answer-box">
+              <div class="a-text">Answer: ${escapeHTML(item.Answer)}</div>
+              <div class="card-actions">
+                <button class="btn-sm btn-edit" onclick="startEdit(${originalIdx})">Edit</button>
+                <button class="btn-sm btn-delete" onclick="deleteQA(${originalIdx})">Delete</button>
+              </div>
             </div>
           </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     function toggleBox(idx) {
@@ -251,35 +253,40 @@
     async function saveQA() {
       const q = document.getElementById("qInput").value.trim();
       const a = document.getElementById("aInput").value.trim();
+      const img = document.getElementById("imgInput").value.trim();
       const editIdx = document.getElementById("editIdx").value;
       const btn = document.getElementById("saveBtn");
-      const ignoreIdx = editIdx !== "" ? Number(editIdx) : -1;
 
       if (!q || !a) return alert("Please enter both a question and an answer.");
-      if (findDuplicateIndex(q, ignoreIdx) !== -1) return alert("This question is already added.");
+      if (findDuplicateIndex(q, editIdx !== "" ? Number(editIdx) : -1) !== -1) return alert("Already added.");
 
       btn.disabled = true;
       btn.innerText = editIdx !== "" ? "Updating..." : "Saving...";
 
       try {
+        let res;
         if (editIdx !== "") {
-          const oldQuestion = allQuestions[Number(editIdx)].Question;
-          await fetch(`${API_URL}/Question/${encodeURIComponent(oldQuestion)}`, {
+          const oldQ = allQuestions[Number(editIdx)].Question;
+          res = await fetch(`${API_URL}/Question/${encodeURIComponent(oldQ)}`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ data: { Question: q, Answer: a } })
+            body: JSON.stringify({ data: { Question: q, Answer: a, Image: img } })
           });
         } else {
-          await fetch(API_URL, {
+          res = await fetch(API_URL, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ data: [{ Question: q, Answer: a }] })
+            body: JSON.stringify({ data: [{ Question: q, Answer: a, Image: img }] })
           });
+        }
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(errText);
         }
         resetForm();
         await loadQA();
       } catch (err) {
-        alert("Error syncing with Google Sheet.");
+        alert("Save failed: " + err.message);
       } finally {
         btn.disabled = false;
         btn.innerText = "+ Save to Google Sheet";
@@ -292,6 +299,8 @@
       document.getElementById("editIdx").value = idx;
       document.getElementById("qInput").value = item.Question;
       document.getElementById("aInput").value = item.Answer;
+      document.getElementById("imgInput").value = item.Image || "";
+      updatePreview(item.Image || "");
       document.getElementById("saveBtn").innerText = "Update Question";
       document.getElementById("cancelBtn").style.display = "inline-block";
       checkDuplicate();
@@ -302,6 +311,7 @@
       document.getElementById("editIdx").value = "";
       document.getElementById("qInput").value = "";
       document.getElementById("aInput").value = "";
+      clearImage();
       document.getElementById("saveBtn").innerText = "+ Save to Google Sheet";
       document.getElementById("cancelBtn").style.display = "none";
       checkDuplicate();
@@ -345,6 +355,7 @@
         const lines = String(item.Question || "").split("\n").map(l => l.trim()).filter(Boolean);
         const optionLines = lines.filter(l => /^[•\-*]?\s*[A-Da-d][).]/.test(l));
         const stemLines = lines.filter(l => !/^[•\-*]?\s*[A-Da-d][).]/.test(l));
+        const imgTag = item.Image ? `<img class="q-img" src="${escapeHTML(item.Image)}" alt="Diagram" />` : "";
 
         const buttonsHtml = optionLines.length
           ? optionLines.map(opt => {
@@ -356,6 +367,7 @@
         return `
           <div class="test-card" id="test-card-${qIdx}">
             <div style="font-weight: 600; margin-bottom: 8px; white-space: pre-wrap;">#${qIdx + 1}. ${escapeHTML(stemLines.join("\n"))}</div>
+            ${imgTag}
             ${buttonsHtml}
           </div>
         `;
@@ -384,7 +396,6 @@
           }
         });
       }
-
       document.getElementById("scoreBanner").innerText = `Score: ${score} / ${allQuestions.length} (Answered: ${answeredCount})`;
     }
 
