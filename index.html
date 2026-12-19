@@ -54,6 +54,10 @@
 </head>
 <body>
   <div class="container">
+      <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="apple-touch-icon" href="https://flaticon.com" />
+    
     <h2>Q&A Study Board</h2>
 
     <!-- Add / Edit Form -->
@@ -215,6 +219,10 @@
     }
 
     loadQA();
+        if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js");
+        }
+    
   </script>
 </body>
 </html>
