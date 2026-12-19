@@ -20,17 +20,20 @@
     .mode-btn.active { background: #ffffff; color: #111827; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
 
     .form-card { background: #ffffff; padding: 16px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); margin-bottom: 18px; }
-    input, textarea { width: 100%; padding: 10px 12px; margin-bottom: 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; outline: none; line-height: 1.4; }
-    input:focus, textarea:focus { border-color: #2563eb; }
+    input, textarea, select { width: 100%; padding: 10px 12px; margin-bottom: 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; outline: none; line-height: 1.4; }
+    input:focus, textarea:focus, select:focus { border-color: #2563eb; }
     textarea.duplicate-border { border-color: #dc2626; background: #fef2f2; }
     .dup-hint { display: none; background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; padding: 8px 12px; border-radius: 6px; font-size: 13px; margin-bottom: 10px; }
 
     .img-row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
     .img-row input[type="text"] { margin-bottom: 0; flex: 1; }
     .btn-img { background: #eff6ff; border: 1px solid #93c5fd; color: #1d4ed8; padding: 10px 12px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
-    .preview-box { display: none; position: relative; margin-bottom: 10px; }
-    .preview-box img { max-height: 140px; border-radius: 6px; border: 1px solid #d1d5db; display: block; }
-    .btn-clear-img { position: absolute; top: 6px; left: 6px; background: rgba(0,0,0,0.75); color: #fff; border: none; border-radius: 4px; padding: 3px 8px; font-size: 11px; cursor: pointer; }
+    .preview-box { display: none; position: relative; margin-bottom: 10px; background: #f8fafc; padding: 10px; border-radius: 8px; border: 1px dashed #93c5fd; }
+    .preview-box img { max-height: 140px; border-radius: 6px; border: 1px solid #d1d5db; display: block; margin-bottom: 8px; }
+    .btn-clear-img { position: absolute; top: 14px; left: 14px; background: rgba(0,0,0,0.75); color: #fff; border: none; border-radius: 4px; padding: 3px 8px; font-size: 11px; cursor: pointer; }
+    .quick-attach-row { display: flex; gap: 8px; align-items: center; }
+    .quick-attach-row input { margin-bottom: 0; width: 140px; background: #fff; }
+    .btn-attach { background: #16a34a; color: #fff; padding: 10px 12px; font-size: 13px; flex: 1; }
 
     .btn-row { display: flex; gap: 8px; }
     button { border: none; padding: 10px 16px; border-radius: 6px; font-weight: 600; font-size: 14px; cursor: pointer; }
@@ -55,8 +58,9 @@
     .qa-card.open .icon { transform: rotate(180deg); }
     .a-text { white-space: pre-wrap; margin-bottom: 12px; font-weight: 600; }
 
-    .card-actions { display: flex; gap: 8px; justify-content: flex-end; border-top: 1px dashed #bbf7d0; padding-top: 10px; }
-    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 5px; }
+    .card-actions { display: flex; gap: 8px; justify-content: flex-end; border-top: 1px dashed #bbf7d0; padding-top: 10px; flex-wrap: wrap; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 5px; font-weight: 600; cursor: pointer; }
+    .btn-photo-card { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
     .btn-edit { background: #e0e7ff; color: #1d4ed8; }
     .btn-delete { background: #fee2e2; color: #b91c1c; }
 
@@ -83,21 +87,27 @@
     <div id="studyView">
       <div class="form-card">
         <input type="hidden" id="editIdx" value="" />
-        <textarea id="qInput" rows="4" placeholder="Enter question (with options A, B, C, D)..." oninput="checkDuplicate()"></textarea>
+        <textarea id="qInput" rows="4" placeholder="Enter new question (with options A, B, C, D)..." oninput="checkDuplicate()"></textarea>
         <div class="dup-hint" id="dupHint"></div>
 
         <div class="img-row">
           <input type="text" id="imgInput" placeholder="Image URL or upload photo →" oninput="updatePreview(this.value)" />
           <label class="btn-img">📷 Photo<input type="file" id="filePicker" accept="image/*" hidden onchange="handleImageFile(event)" /></label>
         </div>
+
+        <!-- Preview + Direct Attach to Existing Question # -->
         <div class="preview-box" id="previewBox">
           <img id="previewImg" src="" alt="Preview" />
           <button type="button" class="btn-clear-img" onclick="clearImage()">✕ Remove</button>
+          <div class="quick-attach-row">
+            <input type="number" id="targetQNum" min="1" placeholder="Question # (e.g. 3)" />
+            <button type="button" class="btn-attach" id="attachBtn" onclick="attachPhotoToQuestion()">⚡ Add Photo to Q#</button>
+          </div>
         </div>
 
         <input type="text" id="aInput" placeholder="Enter correct answer..." />
         <div class="btn-row">
-          <button class="btn-primary" id="saveBtn" onclick="saveQA()">+ Save to Google Sheet</button>
+          <button class="btn-primary" id="saveBtn" onclick="saveQA()">+ Save New Question</button>
           <button class="btn-cancel" id="cancelBtn" onclick="resetForm()">Cancel</button>
         </div>
       </div>
@@ -116,10 +126,14 @@
     </div>
   </div>
 
+  <!-- Hidden file input for 1-tap photo upload on any card -->
+  <input type="file" id="cardFilePicker" accept="image/*" hidden onchange="handleCardPhotoUpload(event)" />
+
   <script>
     const API_URL = "https://sheetdb.io/api/v1/8vohxrmvopg0i";
     let allQuestions = [];
     let score = 0, answeredCount = 0;
+    let activeCardIdx = null;
 
     function switchMode(mode) {
       document.getElementById("tabStudy").classList.toggle("active", mode === "study");
@@ -129,9 +143,7 @@
       if (mode === "test") startMockTest();
     }
 
-    function handleImageFile(e) {
-      const file = e.target.files[0];
-      if (!file) return;
+    function compressImage(file, callback) {
       const reader = new FileReader();
       reader.onload = function(ev) {
         const img = new Image();
@@ -144,15 +156,71 @@
           canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
           const compressed = canvas.toDataURL("image/jpeg", 0.45);
           if (compressed.length > 45000) {
-            alert("Photo is still too large for Google Sheets. Try a smaller image or paste an image URL.");
+            alert("Photo is too large for Google Sheets. Try a smaller image.");
             return;
           }
-          document.getElementById("imgInput").value = compressed;
-          updatePreview(compressed);
+          callback(compressed);
         };
         img.src = ev.target.result;
       };
       reader.readAsDataURL(file);
+    }
+    function handleImageFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      compressImage(file, (compressed) => {
+        document.getElementById("imgInput").value = compressed;
+        updatePreview(compressed);
+      });
+    }
+
+    function triggerCardPhoto(idx) {
+      activeCardIdx = idx;
+      document.getElementById("cardFilePicker").value = "";
+      document.getElementById("cardFilePicker").click();
+    }
+
+    function handleCardPhotoUpload(e) {
+      const file = e.target.files[0];
+      if (!file || activeCardIdx === null) return;
+      const idx = activeCardIdx;
+      compressImage(file, async (compressed) => {
+        await savePhotoOnly(idx, compressed);
+      });
+    }
+
+    async function attachPhotoToQuestion() {
+      const qNum = Number(document.getElementById("targetQNum").value);
+      const img = document.getElementById("imgInput").value.trim();
+      if (!img) return alert("Upload or paste an image first.");
+      if (!qNum || qNum < 1 || qNum > allQuestions.length) {
+        return alert(`Enter a valid question number between 1 and ${allQuestions.length}.`);
+      }
+      const btn = document.getElementById("attachBtn");
+      btn.disabled = true;
+      btn.innerText = "Attaching...";
+      await savePhotoOnly(qNum - 1, img);
+      btn.disabled = false;
+      btn.innerText = "⚡ Add Photo to Q#";
+      clearImage();
+      document.getElementById("targetQNum").value = "";
+    }
+
+    async function savePhotoOnly(idx, imgData) {
+      const item = allQuestions[idx];
+      if (!item) return;
+      try {
+        const res = await fetch(`${API_URL}/Question/${encodeURIComponent(item.Question)}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ data: { Image: imgData } })
+        });
+        if (!res.ok) throw new Error(await res.text());
+        await loadQA();
+        alert(`Photo added to Question #${idx + 1}!`);
+      } catch (err) {
+        alert("Failed to attach photo: " + err.message);
+      }
     }
 
     function updatePreview(src) {
@@ -236,6 +304,7 @@
             <div class="answer-box">
               <div class="a-text">Answer: ${escapeHTML(item.Answer)}</div>
               <div class="card-actions">
+                <button class="btn-sm btn-photo-card" onclick="triggerCardPhoto(${originalIdx})">📷 ${item.Image ? "Change Photo" : "Add Photo"}</button>
                 <button class="btn-sm btn-edit" onclick="startEdit(${originalIdx})">Edit</button>
                 <button class="btn-sm btn-delete" onclick="deleteQA(${originalIdx})">Delete</button>
               </div>
@@ -279,17 +348,14 @@
             body: JSON.stringify({ data: [{ Question: q, Answer: a, Image: img }] })
           });
         }
-        if (!res.ok) {
-          const errText = await res.text();
-          throw new Error(errText);
-        }
+        if (!res.ok) throw new Error(await res.text());
         resetForm();
         await loadQA();
       } catch (err) {
         alert("Save failed: " + err.message);
       } finally {
         btn.disabled = false;
-        btn.innerText = "+ Save to Google Sheet";
+        btn.innerText = "+ Save New Question";
       }
     }
 
@@ -312,7 +378,7 @@
       document.getElementById("qInput").value = "";
       document.getElementById("aInput").value = "";
       clearImage();
-      document.getElementById("saveBtn").innerText = "+ Save to Google Sheet";
+      document.getElementById("saveBtn").innerText = "+ Save New Question";
       document.getElementById("cancelBtn").style.display = "none";
       checkDuplicate();
     }
@@ -412,3 +478,4 @@
   </script>
 </body>
 </html>
+
