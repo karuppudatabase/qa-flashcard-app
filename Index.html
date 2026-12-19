@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Q&A Study Board</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #f3f4f6; color: #1f2937; padding: 16px; }
+    .container { max-width: 720px; margin: 0 auto; }
+    h2 { margin: 0 0 16px 0; color: #111827; font-size: 22px; }
+
+    /* Form Card */
+    .form-card { background: #ffffff; padding: 16px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); margin-bottom: 18px; }
+    input, textarea { width: 100%; padding: 10px 12px; margin-bottom: 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; outline: none; }
+    input:focus, textarea:focus { border-color: #2563eb; }
+    .btn-row { display: flex; gap: 8px; }
+    button { border: none; padding: 10px 16px; border-radius: 6px; font-weight: 600; font-size: 14px; cursor: pointer; transition: background 0.15s; }
+    .btn-primary { background: #2563eb; color: #fff; flex: 1; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-primary:disabled { background: #93c5fd; cursor: not-allowed; }
+    .btn-cancel { background: #e5e7eb; color: #374151; display: none; }
+    .btn-cancel:hover { background: #d1d5db; }
+
+    /* Search & Controls */
+    .toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
+    .toolbar input { margin-bottom: 0; background: #fff; }
+    .btn-refresh { background: #fff; border: 1px solid #d1d5db; color: #374151; padding: 0 14px; }
+    .btn-refresh:hover { background: #f9fafb; }
+
+    /* Question Accordion Cards */
+    .qa-card { background: #ffffff; border-radius: 8px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; overflow: hidden; }
+    .question-box { padding: 14px 16px; font-weight: 600; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 12px; user-select: none; }
+    .question-box:hover { background: #f9fafb; }
+    .q-text { flex: 1; line-height: 1.4; }
+    .icon { transition: transform 0.2s ease; font-size: 12px; color: #6b7280; }
+
+    /* Hidden Answer Box */
+    .answer-box { display: none; padding: 14px 16px; background: #f8fafc; border-top: 1px solid #e5e7eb; color: #374151; line-height: 1.5; }
+    .qa-card.open .answer-box { display: block; }
+    .qa-card.open .icon { transform: rotate(180deg); }
+    .a-text { white-space: pre-wrap; margin-bottom: 12px; }
+
+    /* Card Action Buttons */
+    .card-actions { display: flex; gap: 8px; justify-content: flex-end; border-top: 1px dashed #e2e8f0; padding-top: 10px; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 5px; }
+    .btn-edit { background: #e0e7ff; color: #1d4ed8; }
+    .btn-edit:hover { background: #c7d2fe; }
+    .btn-delete { background: #fee2e2; color: #b91c1c; }
+    .btn-delete:hover { background: #fecaca; }
+
+    .status { text-align: center; color: #6b7280; font-size: 14px; padding: 24px 0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Q&A Study Board</h2>
+
+    <!-- Add / Edit Form -->
+    <div class="form-card">
+      <input type="hidden" id="editIdx" value="" />
+      <input type="text" id="qInput" placeholder="Enter question..." />
+      <textarea id="aInput" rows="3" placeholder="Enter answer..."></textarea>
+      <div class="btn-row">
+        <button class="btn-primary" id="saveBtn" onclick="saveQA()">+ Save to Google Sheet</button>
+        <button class="btn-cancel" id="cancelBtn" onclick="resetForm()">Cancel</button>
+      </div>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="toolbar">
+      <input type="text" id="searchInput" placeholder="Search questions or answers..." oninput="filterQA()" />
+      <button class="btn-refresh" onclick="loadQA()" title="Reload from Sheet">↻</button>
+    </div>
+
+    <!-- Questions List -->
+    <div id="qaList"><div class="status">Loading questions...</div></div>
+  </div>
+
+  <script>
+    const API_URL = "YOUR_SHEETDB_API_URL_HERE";
+    let allQuestions = [];
+
+    async function loadQA() {
+      const listEl = document.getElementById("qaList");
+      listEl.innerHTML = `<div class="status">Loading questions...</div>`;
+      try {
+        const res = await fetch(API_URL);
+        allQuestions = await res.json();
+        filterQA();
+      } catch (err) {
+        listEl.innerHTML = `<div class="status">Failed to load data. Check your SheetDB API URL.</div>`;
+      }
+    }
+
+    function renderQA(items) {
+      const container = document.getElementById("qaList");
+      if (!items.length) {
+        container.innerHTML = `<div class="status">No questions found.</div>`;
+        return;
+      }
+
+      container.innerHTML = items.map((item, idx) => `
+        <div class="qa-card" id="card-${idx}">
+          <div class="question-box" onclick="toggleBox(${idx})">
+            <span class="q-text">${escapeHTML(item.Question)}</span>
+            <span class="icon">▼</span>
+          </div>
+          <div class="answer-box">
+            <div class="a-text">${escapeHTML(item.Answer)}</div>
+            <div class="card-actions">
+              <button class="btn-sm btn-edit" onclick="startEdit(${idx})">Edit</button>
+              <button class="btn-sm btn-delete" onclick="deleteQA(${idx})">Delete</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function toggleBox(idx) {
+      const card = document.getElementById(`card-${idx}`);
+      if (card) card.classList.toggle("open");
+    }
+
+    async function saveQA() {
+      const q = document.getElementById("qInput").value.trim();
+      const a = document.getElementById("aInput").value.trim();
+      const editIdx = document.getElementById("editIdx").value;
+      const btn = document.getElementById("saveBtn");
+
+      if (!q || !a) {
+        alert("Please enter both a question and an answer.");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerText = editIdx !== "" ? "Updating..." : "Saving...";
+
+      try {
+        if (editIdx !== "") {
+          const oldQuestion = allQuestions[Number(editIdx)].Question;
+          await fetch(`${API_URL}/Question/${encodeURIComponent(oldQuestion)}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ data: { Question: q, Answer: a } })
+          });
+        } else {
+          await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ data: [{ Question: q, Answer: a }] })
+          });
+        }
+        resetForm();
+        await loadQA();
+      } catch (err) {
+        alert("Error syncing with Google Sheet.");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "+ Save to Google Sheet";
+      }
+    }
+
+    function startEdit(idx) {
+      const item = allQuestions[idx];
+      if (!item) return;
+
+      document.getElementById("editIdx").value = idx;
+      document.getElementById("qInput").value = item.Question;
+      document.getElementById("aInput").value = item.Answer;
+      document.getElementById("saveBtn").innerText = "Update Question";
+      document.getElementById("cancelBtn").style.display = "inline-block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetForm() {
+      document.getElementById("editIdx").value = "";
+      document.getElementById("qInput").value = "";
+      document.getElementById("aInput").value = "";
+      document.getElementById("saveBtn").innerText = "+ Save to Google Sheet";
+      document.getElementById("cancelBtn").style.display = "none";
+    }
+
+    async function deleteQA(idx) {
+      if (!confirm("Delete this question permanently from Google Sheet?")) return;
+
+      const card = document.getElementById(`card-${idx}`);
+      if (card) card.style.opacity = "0.5";
+      const qText = allQuestions[idx].Question;
+
+      try {
+        await fetch(`${API_URL}/Question/${encodeURIComponent(qText)}`, {
+          method: "DELETE"
+        });
+        await loadQA();
+      } catch (err) {
+        alert("Error deleting from Google Sheet.");
+        if (card) card.style.opacity = "1";
+      }
+    }
+
+    function filterQA() {
+      const term = document.getElementById("searchInput").value.toLowerCase();
+      const filtered = allQuestions.filter(item =>
+        String(item.Question || "").toLowerCase().includes(term) ||
+        String(item.Answer || "").toLowerCase().includes(term)
+      );
+      renderQA(filtered);
+    }
+
+    function escapeHTML(str) {
+      return String(str || "").replace(/[&<>'"]/g, tag => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+      }[tag]));
+    }
+
+    loadQA();
+  </script>
+</body>
+</html>
