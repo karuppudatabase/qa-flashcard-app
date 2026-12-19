@@ -3,118 +3,178 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Q&A Study Board</title>
+  <title>Q&A Study & Mock Test</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: #f3f4f6; color: #1f2937; padding: 16px; }
     .container { max-width: 720px; margin: 0 auto; }
-    h2 { margin: 0 0 16px 0; color: #111827; font-size: 22px; }
+    .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    h2 { margin: 0; color: #111827; font-size: 20px; }
+    .total-badge { background: #dbeafe; color: #1e40af; font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
 
-    /* Form Card */
+    .mode-tabs { display: flex; gap: 8px; margin-bottom: 16px; background: #e5e7eb; padding: 4px; border-radius: 8px; }
+    .mode-btn { flex: 1; padding: 8px; border: none; border-radius: 6px; font-weight: 600; font-size: 14px; cursor: pointer; background: transparent; color: #4b5563; }
+    .mode-btn.active { background: #ffffff; color: #111827; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+
     .form-card { background: #ffffff; padding: 16px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); margin-bottom: 18px; }
-    input, textarea { width: 100%; padding: 10px 12px; margin-bottom: 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; outline: none; }
+    input, textarea { width: 100%; padding: 10px 12px; margin-bottom: 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; outline: none; line-height: 1.4; }
     input:focus, textarea:focus { border-color: #2563eb; }
+    textarea.duplicate-border { border-color: #dc2626; background: #fef2f2; }
+    .dup-hint { display: none; background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; padding: 8px 12px; border-radius: 6px; font-size: 13px; margin-bottom: 10px; }
+
     .btn-row { display: flex; gap: 8px; }
-    button { border: none; padding: 10px 16px; border-radius: 6px; font-weight: 600; font-size: 14px; cursor: pointer; transition: background 0.15s; }
+    button { border: none; padding: 10px 16px; border-radius: 6px; font-weight: 600; font-size: 14px; cursor: pointer; }
     .btn-primary { background: #2563eb; color: #fff; flex: 1; }
-    .btn-primary:hover { background: #1d4ed8; }
     .btn-primary:disabled { background: #93c5fd; cursor: not-allowed; }
     .btn-cancel { background: #e5e7eb; color: #374151; display: none; }
-    .btn-cancel:hover { background: #d1d5db; }
 
-    /* Search & Controls */
     .toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
     .toolbar input { margin-bottom: 0; background: #fff; }
     .btn-refresh { background: #fff; border: 1px solid #d1d5db; color: #374151; padding: 0 14px; }
-    .btn-refresh:hover { background: #f9fafb; }
 
-    /* Question Accordion Cards */
     .qa-card { background: #ffffff; border-radius: 8px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; overflow: hidden; }
-    .question-box { padding: 14px 16px; font-weight: 600; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 12px; user-select: none; }
-    .question-box:hover { background: #f9fafb; }
-    .q-text { flex: 1; line-height: 1.4; }
-    .icon { transition: transform 0.2s ease; font-size: 12px; color: #6b7280; }
+    .question-box { padding: 14px 16px; font-weight: 600; cursor: pointer; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; user-select: none; }
+    .q-num { background: #eff6ff; color: #1d4ed8; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 5px; flex-shrink: 0; margin-top: 2px; }
+    .q-text { flex: 1; line-height: 1.5; white-space: pre-wrap; }
+    .icon { transition: transform 0.2s ease; font-size: 12px; color: #6b7280; margin-top: 4px; }
 
-    /* Hidden Answer Box */
-    .answer-box { display: none; padding: 14px 16px; background: #f8fafc; border-top: 1px solid #e5e7eb; color: #374151; line-height: 1.5; }
+    .answer-box { display: none; padding: 14px 16px; background: #f0fdf4; border-top: 1px solid #bbf7d0; color: #166534; line-height: 1.5; }
     .qa-card.open .answer-box { display: block; }
     .qa-card.open .icon { transform: rotate(180deg); }
-    .a-text { white-space: pre-wrap; margin-bottom: 12px; }
+    .a-text { white-space: pre-wrap; margin-bottom: 12px; font-weight: 600; }
 
-    /* Card Action Buttons */
-    .card-actions { display: flex; gap: 8px; justify-content: flex-end; border-top: 1px dashed #e2e8f0; padding-top: 10px; }
+    .card-actions { display: flex; gap: 8px; justify-content: flex-end; border-top: 1px dashed #bbf7d0; padding-top: 10px; }
     .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 5px; }
     .btn-edit { background: #e0e7ff; color: #1d4ed8; }
-    .btn-edit:hover { background: #c7d2fe; }
     .btn-delete { background: #fee2e2; color: #b91c1c; }
-    .btn-delete:hover { background: #fecaca; }
 
+    .test-card { background: #fff; padding: 16px; border-radius: 10px; margin-bottom: 14px; border: 1px solid #e5e7eb; }
+    .option-btn { display: block; width: 100%; text-align: left; padding: 10px 12px; margin-top: 8px; background: #f9fafb; border: 1px solid #d1d5db; border-radius: 6px; font-weight: 500; color: #1f2937; }
+    .option-btn.correct { background: #dcfce7; border-color: #22c55e; color: #14532d; font-weight: 700; }
+    .option-btn.wrong { background: #fee2e2; border-color: #ef4444; color: #7f1d1d; }
+    .score-banner { background: #1e3a8a; color: #fff; padding: 14px; border-radius: 8px; text-align: center; font-weight: 700; margin-bottom: 14px; }
     .status { text-align: center; color: #6b7280; font-size: 14px; padding: 24px 0; }
   </style>
 </head>
 <body>
   <div class="container">
-      <link rel="manifest" href="/manifest.json" />
-  <meta name="theme-color" content="#2563eb" />
-  <link rel="apple-touch-icon" href="https://flaticon.com" />
-    
-    <h2>Q&A Study Board</h2>
+    <div class="header-row">
+      <h2>Q&A Study Board</h2>
+      <span class="total-badge" id="totalBadge">0 Questions</span>
+    </div>
 
-    <!-- Add / Edit Form -->
-    <div class="form-card">
-      <input type="hidden" id="editIdx" value="" />
-      <input type="text" id="qInput" placeholder="Enter question..." />
-      <textarea id="aInput" rows="3" placeholder="Enter answer..."></textarea>
-      <div class="btn-row">
-        <button class="btn-primary" id="saveBtn" onclick="saveQA()">+ Save to Google Sheet</button>
-        <button class="btn-cancel" id="cancelBtn" onclick="resetForm()">Cancel</button>
+    <div class="mode-tabs">
+      <button class="mode-btn active" id="tabStudy" onclick="switchMode('study')">Study & Add</button>
+      <button class="mode-btn" id="tabTest" onclick="switchMode('test')">Mock Test</button>
+    </div>
+
+    <div id="studyView">
+      <div class="form-card">
+        <input type="hidden" id="editIdx" value="" />
+        <textarea id="qInput" rows="5" placeholder="Paste question with options A, B, C, D..." oninput="checkDuplicate()"></textarea>
+        <div class="dup-hint" id="dupHint"></div>
+        <input type="text" id="aInput" placeholder="Enter correct answer (e.g. B) Reynolds Number)..." />
+        <div class="btn-row">
+          <button class="btn-primary" id="saveBtn" onclick="saveQA()">+ Save to Google Sheet</button>
+          <button class="btn-cancel" id="cancelBtn" onclick="resetForm()">Cancel</button>
+        </div>
       </div>
+
+      <div class="toolbar">
+        <input type="text" id="searchInput" placeholder="Search questions, options, or #number..." oninput="filterQA()" />
+        <button class="btn-refresh" onclick="loadQA()" title="Reload">↻</button>
+      </div>
+
+      <div id="qaList"><div class="status">Loading questions...</div></div>
     </div>
 
-    <!-- Search Bar -->
-    <div class="toolbar">
-      <input type="text" id="searchInput" placeholder="Search questions or answers..." oninput="filterQA()" />
-      <button class="btn-refresh" onclick="loadQA()" title="Reload from Sheet">↻</button>
+    <div id="testView" style="display: none;">
+      <div class="score-banner" id="scoreBanner">Score: 0 / 0</div>
+      <div id="testList"></div>
     </div>
-
-    <!-- Questions List -->
-    <div id="qaList"><div class="status">Loading questions...</div></div>
   </div>
 
   <script>
     const API_URL = "https://sheetdb.io/api/v1/8vohxrmvopg0i";
     let allQuestions = [];
+    let score = 0;
+    let answeredCount = 0;
+
+    function switchMode(mode) {
+      document.getElementById("tabStudy").classList.toggle("active", mode === "study");
+      document.getElementById("tabTest").classList.toggle("active", mode === "test");
+      document.getElementById("studyView").style.display = mode === "study" ? "block" : "none";
+      document.getElementById("testView").style.display = mode === "test" ? "block" : "none";
+      if (mode === "test") startMockTest();
+    }
+
+    function normalizeText(str) {
+      return String(str || "").trim().toLowerCase().replace(/\s+/g, " ");
+    }
+
+    function findDuplicateIndex(questionText, ignoreIdx) {
+      const target = normalizeText(questionText);
+      if (!target) return -1;
+      return allQuestions.findIndex((item, idx) =>
+        idx !== ignoreIdx && normalizeText(item.Question) === target
+      );
+    }
+
+    function checkDuplicate() {
+      const qInput = document.getElementById("qInput");
+      const dupHint = document.getElementById("dupHint");
+      const saveBtn = document.getElementById("saveBtn");
+      const editVal = document.getElementById("editIdx").value;
+      const ignoreIdx = editVal !== "" ? Number(editVal) : -1;
+      const dupIdx = findDuplicateIndex(qInput.value, ignoreIdx);
+
+      if (dupIdx !== -1) {
+        qInput.classList.add("duplicate-border");
+        dupHint.style.display = "block";
+        dupHint.innerHTML = "Already added! Matches Question #" + (dupIdx + 1) + ".";
+        saveBtn.disabled = true;
+      } else {
+        qInput.classList.remove("duplicate-border");
+        dupHint.style.display = "none";
+        saveBtn.disabled = false;
+      }
+    }
 
     async function loadQA() {
       const listEl = document.getElementById("qaList");
-      listEl.innerHTML = `<div class="status">Loading questions...</div>`;
+      listEl.innerHTML = '<div class="status">Loading questions...</div>';
       try {
         const res = await fetch(API_URL);
         allQuestions = await res.json();
+        document.getElementById("totalBadge").innerText = allQuestions.length + " Questions";
         filterQA();
+        checkDuplicate();
       } catch (err) {
-        listEl.innerHTML = `<div class="status">Failed to load data. Check your SheetDB API URL.</div>`;
+        listEl.innerHTML = '<div class="status">Failed to load data. Check your SheetDB API URL.</div>';
       }
     }
 
     function renderQA(items) {
       const container = document.getElementById("qaList");
       if (!items.length) {
-        container.innerHTML = `<div class="status">No questions found.</div>`;
+        container.innerHTML = '<div class="status">No questions found.</div>';
         return;
       }
-
-      container.innerHTML = items.map((item, idx) => `
-        <div class="qa-card" id="card-${idx}">
-          <div class="question-box" onclick="toggleBox(${idx})">
+      container.innerHTML = items.map(({ item, originalIdx }) => `
+        <div class="qa-card" id="card-${originalIdx}">
+          <div class="question-box" onclick="toggleBox(${originalIdx})">
+            <span class="q-num">#${originalIdx + 1}</span>
             <span class="q-text">${escapeHTML(item.Question)}</span>
             <span class="icon">▼</span>
           </div>
           <div class="answer-box">
-            <div class="a-text">${escapeHTML(item.Answer)}</div>
+            <div class="a-text">Answer: ${escapeHTML(item.Answer)}</div>
             <div class="card-actions">
-              <button class="btn-sm btn-edit" onclick="startEdit(${idx})">Edit</button>
-              <button class="btn-sm btn-delete" onclick="deleteQA(${idx})">Delete</button>
+              <button class="btn-sm btn-edit" onclick="startEdit(${originalIdx})">Edit</button>
+              <button class="btn-sm btn-delete" onclick="deleteQA(${originalIdx})">Delete</button>
             </div>
           </div>
         </div>
@@ -122,7 +182,7 @@
     }
 
     function toggleBox(idx) {
-      const card = document.getElementById(`card-${idx}`);
+      const card = document.getElementById("card-" + idx);
       if (card) card.classList.toggle("open");
     }
 
@@ -131,11 +191,10 @@
       const a = document.getElementById("aInput").value.trim();
       const editIdx = document.getElementById("editIdx").value;
       const btn = document.getElementById("saveBtn");
+      const ignoreIdx = editIdx !== "" ? Number(editIdx) : -1;
 
-      if (!q || !a) {
-        alert("Please enter both a question and an answer.");
-        return;
-      }
+      if (!q || !a) return alert("Please enter both a question and an answer.");
+      if (findDuplicateIndex(q, ignoreIdx) !== -1) return alert("This question is already added.");
 
       btn.disabled = true;
       btn.innerText = editIdx !== "" ? "Updating..." : "Saving...";
@@ -168,12 +227,12 @@
     function startEdit(idx) {
       const item = allQuestions[idx];
       if (!item) return;
-
       document.getElementById("editIdx").value = idx;
       document.getElementById("qInput").value = item.Question;
       document.getElementById("aInput").value = item.Answer;
       document.getElementById("saveBtn").innerText = "Update Question";
       document.getElementById("cancelBtn").style.display = "inline-block";
+      checkDuplicate();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -183,46 +242,100 @@
       document.getElementById("aInput").value = "";
       document.getElementById("saveBtn").innerText = "+ Save to Google Sheet";
       document.getElementById("cancelBtn").style.display = "none";
+      checkDuplicate();
     }
 
     async function deleteQA(idx) {
-      if (!confirm("Delete this question permanently from Google Sheet?")) return;
-
-      const card = document.getElementById(`card-${idx}`);
-      if (card) card.style.opacity = "0.5";
+      if (!confirm("Delete Question #" + (idx + 1) + " permanently?")) return;
       const qText = allQuestions[idx].Question;
-
       try {
-        await fetch(`${API_URL}/Question/${encodeURIComponent(qText)}`, {
-          method: "DELETE"
-        });
+        await fetch(`${API_URL}/Question/${encodeURIComponent(qText)}`, { method: "DELETE" });
         await loadQA();
       } catch (err) {
         alert("Error deleting from Google Sheet.");
-        if (card) card.style.opacity = "1";
       }
     }
 
     function filterQA() {
       const term = document.getElementById("searchInput").value.toLowerCase();
-      const filtered = allQuestions.filter(item =>
-        String(item.Question || "").toLowerCase().includes(term) ||
-        String(item.Answer || "").toLowerCase().includes(term)
-      );
+      const filtered = allQuestions
+        .map((item, originalIdx) => ({ item, originalIdx }))
+        .filter(({ item, originalIdx }) =>
+          String(item.Question || "").toLowerCase().includes(term) ||
+          String(item.Answer || "").toLowerCase().includes(term) ||
+          ("#" + (originalIdx + 1)).includes(term)
+        );
       renderQA(filtered);
+    }
+
+    function startMockTest() {
+      score = 0;
+      answeredCount = 0;
+      const container = document.getElementById("testList");
+      document.getElementById("scoreBanner").innerText = "Score: 0 / " + allQuestions.length;
+
+      if (!allQuestions.length) {
+        container.innerHTML = '<div class="status">Add questions first to start a Mock Test.</div>';
+        return;
+      }
+
+      container.innerHTML = allQuestions.map((item, qIdx) => {
+        const lines = String(item.Question || "").split("\n").map(l => l.trim()).filter(Boolean);
+        const optionLines = lines.filter(l => /^[•\-*]?\s*[A-Da-d][).]/.test(l));
+        const stemLines = lines.filter(l => !/^[•\-*]?\s*[A-Da-d][).]/.test(l));
+
+        const buttonsHtml = optionLines.length
+          ? optionLines.map(opt => {
+              const cleanOpt = opt.replace(/^[•\-*]\s*/, "");
+              return `<button class="option-btn" data-opt="${escapeHTML(cleanOpt)}" onclick="checkMockAnswer(this, ${qIdx})">${escapeHTML(cleanOpt)}</button>`;
+            }).join("")
+          : `<button class="option-btn" onclick="this.innerText='Answer: ' + escapeHTML(allQuestions[${qIdx}].Answer)">Tap to Reveal Answer</button>`;
+
+        return `
+          <div class="test-card" id="test-card-${qIdx}">
+            <div style="font-weight: 600; margin-bottom: 8px; white-space: pre-wrap;">#${qIdx + 1}. ${escapeHTML(stemLines.join("\n"))}</div>
+            ${buttonsHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function checkMockAnswer(btn, qIdx) {
+      const card = document.getElementById("test-card-" + qIdx);
+      if (card.dataset.answered) return;
+      card.dataset.answered = "true";
+      answeredCount++;
+
+      const chosen = btn.dataset.opt.trim().toLowerCase();
+      const correctAns = String(allQuestions[qIdx].Answer || "").replace(/^[•\-*]\s*/, "").trim().toLowerCase();
+      const isCorrect = chosen === correctAns || correctAns.startsWith(chosen.slice(0, 2)) || chosen.startsWith(correctAns.slice(0, 2));
+
+      if (isCorrect) {
+        btn.classList.add("correct");
+        score++;
+      } else {
+        btn.classList.add("wrong");
+        card.querySelectorAll(".option-btn").forEach(b => {
+          const optVal = (b.dataset.opt || "").trim().toLowerCase();
+          if (optVal === correctAns || correctAns.startsWith(optVal.slice(0, 2)) || optVal.startsWith(correctAns.slice(0, 2))) {
+            b.classList.add("correct");
+          }
+        });
+      }
+
+      document.getElementById("scoreBanner").innerText = `Score: ${score} / ${allQuestions.length} (Answered: ${answeredCount})`;
     }
 
     function escapeHTML(str) {
       return String(str || "").replace(/[&<>'"]/g, tag => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;"
       }[tag]));
     }
 
     loadQA();
-        if ("serviceWorker" in navigator) {
+    if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js");
-        }
-    
+    }
   </script>
 </body>
 </html>
