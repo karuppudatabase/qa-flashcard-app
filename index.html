@@ -139,7 +139,7 @@
   <input type="file" id="cardFilePicker" accept="image/*" hidden onchange="handleCardPhotoUpload(event)" />
 
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyb761oz3VLs0exXc1Ig790LKv_bkAB_8SdKvrB3CM9a_ZCauFOyT3Z4jpQ7oA5oFuY/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/library/d/11hU0epoAXX1AQO3kK5VBltNI9JHxLBDL6243fWMHToifcHXRjKRzlrHP/3";
     let allQuestions = [];
     let score = 0, answeredCount = 0;
     let activeCardIdx = null;
@@ -287,16 +287,17 @@
         listEl.innerHTML = '<div class="status">Failed to load data. Check your Apps Script /exec URL.</div>';
       }
     }
-       function fixDriveUrl(url) {
+          function fixDriveUrl(url) {
       const str = String(url || "").trim();
       if (!str) return "";
       if (str.startsWith("data:image")) return str;
       const match = str.match(/[-\w]{25,}/);
-      if (match && str.includes("google.com")) {
-        return `https://google.com{match[0]}&sz=w1200`;
+      if (match && (str.includes("google.com") || str.includes("googleusercontent.com"))) {
+        return "https://googleusercontent.com" + match[0] + "=w1200";
       }
       return str;
     }
+
 
 
     function openImgModal(event, src) {
