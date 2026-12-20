@@ -186,16 +186,17 @@
       if (mode === "photos") renderPhotos();
     }
 
-    function fixDriveUrl(url) {
+        function fixDriveUrl(url) {
       const str = String(url || "").trim();
       if (!str) return "";
       if (str.startsWith("data:image")) return str;
       const match = str.match(/[-\w]{25,}/);
       if (match && (str.includes("google.com") || str.includes("googleusercontent.com"))) {
-        return "https://google.com" + match[0] + "&sz=w1200";
+        return "https://googleusercontent.com" + match[0] + "=w1200";
       }
       return str;
     }
+
 
     function renderPhotos() {
       const container = document.getElementById("photoGridContainer");
@@ -381,11 +382,13 @@
 
 
 
-    function openImgModal(event, src) {
-      event.stopPropagation(); // Prevents closing/opening the answer box when tapping the diagram
-      document.getElementById("modalImg").src = src;
+       function openImgModal(event, src, caption) {
+      if (event) event.stopPropagation();
+      document.getElementById("modalImg").src = fixDriveUrl(src);
+      document.getElementById("modalCaption").innerText = caption || "";
       document.getElementById("imgModal").classList.add("active");
     }
+
 
     function closeImgModal() {
       document.getElementById("imgModal").classList.remove("active");
