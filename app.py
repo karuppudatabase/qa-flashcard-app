@@ -35,6 +35,14 @@ def generate_png(size):
 def home():
     return send_from_directory(".", "index.html")
 
+@app.route("/style.css")
+def style():
+    return send_from_directory(".", "style.css", mimetype="text/css")
+
+@app.route("/app.js")
+def script():
+    return send_from_directory(".", "app.js", mimetype="application/javascript")
+
 @app.route("/manifest.json")
 def manifest():
     return send_from_directory(".", "manifest.json", mimetype="application/manifest+json")
