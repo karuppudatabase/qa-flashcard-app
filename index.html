@@ -177,12 +177,14 @@
       if (mode === "photos") renderPhotos();
     }
 
-    function extractDriveId(raw) {
+       function extractDriveId(raw) {
       const str = String(raw || "").trim();
       if (!str || str.startsWith("data:image")) return "";
-      const match = str.match(/[-\w]{25,}/);
+      if (str.startsWith("drive_id:")) return str.replace("drive_id:", "").trim();
+      const match = str.match(/[-\w]{28,}/);
       return match ? match[0] : "";
     }
+
 
        async function fetchDriveImage(rawUrl) {
       const str = String(rawUrl || "").trim();
