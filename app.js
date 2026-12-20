@@ -296,9 +296,6 @@ function renderQA(items) {
     return;
   }
   container.innerHTML = items.map(({ item, originalIdx }) => {
-    const imgTag = item.Image
-      ? '<img class="q-img" src="" data-raw-img="' + escapeHTML(item.Image) + '" alt="Diagram" onclick="openModalByIdx(event, ' + originalIdx + ')" />'
-      : "";
     const viewImgBtn = item.Image
       ? '<button class="btn-sm btn-view-img" onclick="openModalByIdx(event, ' + originalIdx + ')">View Image</button>'
       : "";
@@ -308,7 +305,6 @@ function renderQA(items) {
         '<span class="q-num">#' + (originalIdx + 1) + '</span>' +
         '<div class="q-content">' +
           '<div class="q-text">' + escapeHTML(item.Question) + '</div>' +
-          imgTag +
         '</div>' +
         '<span class="icon">▼</span>' +
       '</div>' +
@@ -323,8 +319,8 @@ function renderQA(items) {
       '</div>' +
     '</div>';
   }).join("");
-  hydrateAllImages();
 }
+
 
 function renderPhotos() {
   const container = document.getElementById("photoGridContainer");
