@@ -15,12 +15,10 @@
     h2 { margin: 0; color: #111827; font-size: 20px; }
     .total-badge { background: #dbeafe; color: #1e40af; font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
 
-    /* Navigation Tabs */
     .mode-tabs { display: flex; gap: 6px; margin-bottom: 16px; background: #e5e7eb; padding: 4px; border-radius: 8px; }
     .mode-btn { flex: 1; padding: 8px 6px; border: none; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer; background: transparent; color: #4b5563; }
     .mode-btn.active { background: #ffffff; color: #111827; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
 
-    /* Form Card */
     .form-card { background: #ffffff; padding: 16px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); margin-bottom: 18px; }
     input, textarea { width: 100%; padding: 10px 12px; margin-bottom: 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; outline: none; line-height: 1.4; }
     input:focus, textarea:focus { border-color: #2563eb; }
@@ -47,7 +45,6 @@
     .toolbar input { margin-bottom: 0; background: #fff; }
     .btn-refresh { background: #fff; border: 1px solid #d1d5db; color: #374151; padding: 0 14px; }
 
-    /* Study Cards */
     .qa-card { background: #ffffff; border-radius: 8px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; overflow: hidden; }
     .question-box { padding: 14px 16px; font-weight: 600; cursor: pointer; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; user-select: none; }
     .q-num { background: #eff6ff; color: #1d4ed8; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 5px; flex-shrink: 0; margin-top: 2px; }
@@ -67,14 +64,12 @@
     .btn-edit { background: #e0e7ff; color: #1d4ed8; }
     .btn-delete { background: #fee2e2; color: #b91c1c; }
 
-    /* Mock Test */
     .test-card { background: #fff; padding: 16px; border-radius: 10px; margin-bottom: 14px; border: 1px solid #e5e7eb; }
     .option-btn { display: block; width: 100%; text-align: left; padding: 10px 12px; margin-top: 8px; background: #f9fafb; border: 1px solid #d1d5db; border-radius: 6px; font-weight: 500; color: #1f2937; }
     .option-btn.correct { background: #dcfce7; border-color: #22c55e; color: #14532d; font-weight: 700; }
     .option-btn.wrong { background: #fee2e2; border-color: #ef4444; color: #7f1d1d; }
     .score-banner { background: #1e3a8a; color: #fff; padding: 14px; border-radius: 8px; text-align: center; font-weight: 700; margin-bottom: 14px; }
 
-    /* Photo Gallery Tab */
     .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
     .photo-card { background: #fff; border-radius: 10px; border: 1px solid #e5e7eb; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.06); display: flex; flex-direction: column; }
     .photo-card img { width: 100%; height: 140px; object-fit: cover; cursor: zoom-in; background: #f9fafb; border-bottom: 1px solid #e5e7eb; }
@@ -85,12 +80,11 @@
 
     .status { text-align: center; color: #6b7280; font-size: 14px; padding: 24px 0; }
 
-    /* Full-Screen Image Modal */
-    .img-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 9999; flex-direction: column; justify-content: center; align-items: center; padding: 16px; }
+    .img-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 9999; flex-direction: column; justify-content: center; align-items: center; padding: 16px; }
     .img-modal.active { display: flex; }
-    .img-modal img { max-width: 100%; max-height: 80vh; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
+    .img-modal img { max-width: 100%; max-height: 78vh; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
     .img-modal-caption { color: #f3f4f6; font-size: 14px; margin-top: 12px; text-align: center; max-width: 600px; }
-    .img-modal-close { position: absolute; top: 16px; right: 16px; background: #fff; color: #111; border: none; border-radius: 999px; width: 36px; height: 36px; font-size: 18px; font-weight: 700; cursor: pointer; }
+    .img-modal-close { position: absolute; top: 16px; right: 16px; background: #fff; color: #111; border: none; border-radius: 999px; width: 38px; height: 38px; font-size: 18px; font-weight: 700; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -100,14 +94,12 @@
       <span class="total-badge" id="totalBadge">0 Questions</span>
     </div>
 
-    <!-- Navigation Tabs -->
     <div class="mode-tabs">
-      <button class="mode-btn active" id="tabStudy" onclick="switchMode('study')">📚 Study & Add</button>
-      <button class="mode-btn" id="tabTest" onclick="switchMode('test')">📝 Mock Test</button>
-      <button class="mode-btn" id="tabPhotos" onclick="switchMode('photos')">🖼️ Photos</button>
+      <button class="mode-btn active" id="tabStudy" onclick="switchMode('study')">Study & Add</button>
+      <button class="mode-btn" id="tabTest" onclick="switchMode('test')">Mock Test</button>
+      <button class="mode-btn" id="tabPhotos" onclick="switchMode('photos')">Photos</button>
     </div>
 
-    <!-- TAB 1: STUDY & ADD -->
     <div id="studyView">
       <div class="form-card">
         <input type="hidden" id="editIdx" value="" />
@@ -116,15 +108,15 @@
 
         <div class="img-row">
           <input type="text" id="imgInput" placeholder="Image URL or upload photo →" oninput="updatePreview(this.value)" />
-          <label class="btn-img">📷 Photo<input type="file" id="filePicker" accept="image/*" hidden onchange="handleImageFile(event)" /></label>
+          <label class="btn-img">Photo<input type="file" id="filePicker" accept="image/*" hidden onchange="handleImageFile(event)" /></label>
         </div>
 
         <div class="preview-box" id="previewBox">
           <img id="previewImg" src="" alt="Preview" />
-          <button type="button" class="btn-clear-img" onclick="clearImage()">✕ Remove</button>
+          <button type="button" class="btn-clear-img" onclick="clearImage()">Remove</button>
           <div class="quick-attach-row">
             <input type="number" id="targetQNum" min="1" placeholder="Question # (e.g. 3)" />
-            <button type="button" class="btn-attach" id="attachBtn" onclick="attachPhotoToQuestion()">⚡ Add Photo to Q#</button>
+            <button type="button" class="btn-attach" id="attachBtn" onclick="attachPhotoToQuestion()">Add Photo to Q#</button>
           </div>
         </div>
 
@@ -140,11 +132,10 @@
         <button class="btn-refresh" onclick="loadQA()" title="Reload">↻</button>
       </div>
 
-
       <div id="qaList"><div class="status">Loading questions...</div></div>
     </div>
 
-      <div id="testView" style="display: none;">
+    <div id="testView" style="display: none;">
       <div class="score-banner" id="scoreBanner">Score: 0 / 0</div>
       <div id="testList"></div>
     </div>
@@ -158,22 +149,22 @@
     </div>
   </div>
 
-  </div>
-    <div class="img-modal" id="imgModal" onclick="closeImgModal()">
-    <button class="img-modal-close" onclick="closeImgModal()">✕</button>
-    <img id="modalImg" src="" alt="Full Diagram" onclick="event.stopPropagation()" />
-  </div>
-
-
   <input type="file" id="cardFilePicker" accept="image/*" hidden onchange="handleCardPhotoUpload(event)" />
 
+  <div class="img-modal" id="imgModal" onclick="closeImgModal()">
+    <button class="img-modal-close" onclick="closeImgModal()">✕</button>
+    <img id="modalImg" src="" alt="Full Diagram" onclick="event.stopPropagation()" />
+    <div class="img-modal-caption" id="modalCaption"></div>
+  </div>
+
   <script>
-     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyb761oz3VLs0exXc1Ig790LKv_bkAB_8SdKvrB3CM9a_ZCauFOyT3Z4jpQ7oA5oFuY/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyb761oz3VLs0exXc1Ig790LKv_bkAB_8SdKvrB3CM9a_ZCauFOyT3Z4jpQ7oA5oFuY/exec";
     let allQuestions = [];
+    let imgCache = {};
     let score = 0, answeredCount = 0;
     let activeCardIdx = null;
 
-       function switchMode(mode) {
+    function switchMode(mode) {
       document.getElementById("tabStudy").classList.toggle("active", mode === "study");
       document.getElementById("tabTest").classList.toggle("active", mode === "test");
       document.getElementById("tabPhotos").classList.toggle("active", mode === "photos");
@@ -186,62 +177,71 @@
       if (mode === "photos") renderPhotos();
     }
 
-        function fixDriveUrl(url) {
-      const str = String(url || "").trim();
+    function extractDriveId(raw) {
+      const str = String(raw || "").trim();
+      if (!str || str.startsWith("data:image")) return "";
+      const match = str.match(/[-\w]{25,}/);
+      return match ? match[0] : "";
+    }
+
+    async function fetchDriveImage(rawUrl) {
+      const str = String(rawUrl || "").trim();
       if (!str) return "";
       if (str.startsWith("data:image")) return str;
-      const match = str.match(/[-\w]{25,}/);
-      if (match && (str.includes("google.com") || str.includes("googleusercontent.com"))) {
-        return "https://googleusercontent.com" + match[0] + "=w1200";
+      const fileId = extractDriveId(str);
+      if (!fileId) return str;
+      if (imgCache[fileId]) return imgCache[fileId];
+
+      const res = await fetch(SCRIPT_URL + "?imgId=" + fileId);
+      const data = await res.json();
+      if (data.dataUrl) {
+        imgCache[fileId] = data.dataUrl;
+        return data.dataUrl;
       }
       return str;
     }
 
-
-    function renderPhotos() {
-      const container = document.getElementById("photoGridContainer");
-      const term = document.getElementById("photoSearchInput").value.toLowerCase();
-
-      const photoItems = allQuestions
-        .map((item, originalIdx) => ({ item, originalIdx, cleanImg: fixDriveUrl(item.Image) }))
-        .filter(({ item, originalIdx, cleanImg }) =>
-          cleanImg && (
-            String(item.Question || "").toLowerCase().includes(term) ||
-            ("#" + (originalIdx + 1)).includes(term)
-          )
-        );
-
-      if (!photoItems.length) {
-        container.innerHTML = '<div class="status">No photos uploaded yet.</div>';
-        return;
-      }
-
-      container.innerHTML = '<div class="photo-grid">' + photoItems.map(({ item, originalIdx, cleanImg }) => {
-        const firstLine = String(item.Question || "").split("\n")[0];
-        return '<div class="photo-card">' +
-          '<img src="' + escapeHTML(cleanImg) + '" alt="Q#' + (originalIdx + 1) + '" onclick="openImgModal(event, \'' + escapeHTML(cleanImg) + '\')" />' +
-          '<div class="photo-meta">' +
-            '<div class="photo-title">#' + (originalIdx + 1) + ' • ' + escapeHTML(firstLine) + '</div>' +
-            '<div class="photo-actions">' +
-              '<button class="btn-view-full" onclick="openImgModal(event, \'' + escapeHTML(cleanImg) + '\')">Full View</button>' +
-              '<button class="btn-view-full" onclick="jumpToQuestion(' + originalIdx + ')">Go to Q#' + (originalIdx + 1) + '</button>' +
-            '</div>' +
-          '</div>' +
-        '</div>';
-      }).join("") + '</div>';
-    }
-
-    function jumpToQuestion(idx) {
-      switchMode("study");
-      setTimeout(() => {
-        const card = document.getElementById("card-" + idx);
-        if (card) {
-          card.classList.add("open");
-          card.scrollIntoView({ behavior: "smooth", block: "center" });
+    function hydrateAllImages() {
+      document.querySelectorAll("img[data-raw-img]").forEach(async (imgEl) => {
+        const raw = imgEl.getAttribute("data-raw-img");
+        if (!raw) return;
+        try {
+          const resolved = await fetchDriveImage(raw);
+          if (resolved) imgEl.src = resolved;
+        } catch (err) {
+          console.error("Image load error:", err);
         }
-      }, 100);
+      });
     }
 
+    async function openModalByIdx(event, idx) {
+      if (event) event.stopPropagation();
+      const item = allQuestions[idx];
+      if (!item || !item.Image) return;
+
+      const modal = document.getElementById("imgModal");
+      const modalImg = document.getElementById("modalImg");
+      const modalCaption = document.getElementById("modalCaption");
+      const firstLine = String(item.Question || "").split("\n")[0];
+
+      modalImg.src = "";
+      modalCaption.innerText = "Loading diagram for #" + (idx + 1) + "...";
+      modal.classList.add("active");
+
+      try {
+        const resolved = await fetchDriveImage(item.Image);
+        modalImg.src = resolved;
+        modalCaption.innerText = "#" + (idx + 1) + ": " + firstLine;
+      } catch (err) {
+        modalCaption.innerText = "Failed to load diagram.";
+      }
+    }
+
+    function closeImgModal() {
+      document.getElementById("imgModal").classList.remove("active");
+      document.getElementById("modalImg").src = "";
+      document.getElementById("modalCaption").innerText = "";
+    }
 
     function compressImage(file, callback) {
       const reader = new FileReader();
@@ -290,14 +290,14 @@
       const img = document.getElementById("imgInput").value.trim();
       if (!img) return alert("Upload or paste an image first.");
       if (!qNum || qNum < 1 || qNum > allQuestions.length) {
-        return alert(`Enter a valid question number between 1 and ${allQuestions.length}.`);
+        return alert("Enter a valid question number between 1 and " + allQuestions.length + ".");
       }
       const btn = document.getElementById("attachBtn");
       btn.disabled = true;
       btn.innerText = "Saving to Drive...";
       await savePhotoOnly(qNum - 1, img);
       btn.disabled = false;
-      btn.innerText = "⚡ Add Photo to Q#";
+      btn.innerText = "Add Photo to Q#";
       clearImage();
       document.getElementById("targetQNum").value = "";
     }
@@ -313,21 +313,22 @@
         const result = await res.json();
         if (result.status !== "photo_saved") throw new Error("Upload failed");
         await loadQA();
-        alert(`Photo saved to Google Drive and attached to Question #${idx + 1}!`);
+        alert("Photo saved to Google Drive and attached to Question #" + (idx + 1) + "!");
       } catch (err) {
         alert("Failed to save photo to Drive: " + err.message);
       }
     }
 
-    function updatePreview(src) {
+    async function updatePreview(src) {
       const box = document.getElementById("previewBox");
       const img = document.getElementById("previewImg");
-      if (src && (src.startsWith("http") || src.startsWith("data:image"))) {
-        img.src = src;
-        box.style.display = "block";
-      } else {
+      const str = String(src || "").trim();
+      if (!str) {
         box.style.display = "none";
+        return;
       }
+      box.style.display = "block";
+      img.src = await fetchDriveImage(str);
     }
 
     function clearImage() {
@@ -370,59 +371,19 @@
       listEl.innerHTML = '<div class="status">Loading questions...</div>';
       try {
         const res = await fetch(SCRIPT_URL);
-        allQuestions = await res.json();
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (!Array.isArray(data)) throw new Error("Invalid response format");
+        allQuestions = data;
         document.getElementById("totalBadge").innerText = allQuestions.length + " Questions";
         filterQA();
         checkDuplicate();
-      } catch (err) {
-        listEl.innerHTML = '<div class="status">Failed to load data. Check your Apps Script /exec URL.</div>';
-      }
-    }
-         
-
-
-
-         async function openImgModal(event, rawUrl, caption) {
-      if (event) event.stopPropagation();
-      const modal = document.getElementById("imgModal");
-      const modalImg = document.getElementById("modalImg");
-      const modalCaption = document.getElementById("modalCaption");
-
-      modalCaption.innerText = "Loading full diagram...";
-      modalImg.src = "";
-      modal.classList.add("active");
-
-      const str = String(rawUrl || "").trim();
-      if (str.startsWith("data:image")) {
-        modalImg.src = str;
-        modalCaption.innerText = caption || "";
-        return;
-      }
-
-      const match = str.match(/[-\w]{25,}/);
-      if (match) {
-        try {
-          const res = await fetch(SCRIPT_URL + "?imgId=" + match[0]);
-          const data = await res.json();
-          if (data.dataUrl) {
-            modalImg.src = data.dataUrl;
-            modalCaption.innerText = caption || "";
-            return;
-          }
-        } catch (err) {
-          console.error(err);
+        if (document.getElementById("photosView").style.display === "block") {
+          renderPhotos();
         }
+      } catch (err) {
+        listEl.innerHTML = '<div class="status" style="color:#b91c1c;">Failed to load data (' + escapeHTML(err.message) + ').<br/>Verify SCRIPT_URL ends in <b>/exec</b> and access is set to <b>Anyone</b>.</div>';
       }
-
-      modalImg.src = str;
-      modalCaption.innerText = caption || "";
-    }
-
-
-
-    function closeImgModal() {
-      document.getElementById("imgModal").classList.remove("active");
-      document.getElementById("modalImg").src = "";
     }
 
     function renderQA(items) {
@@ -432,29 +393,74 @@
         return;
       }
       container.innerHTML = items.map(({ item, originalIdx }) => {
-           const cleanImg = fixDriveUrl(item.Image);
-    const imgTag = cleanImg ? `<img class="q-img" src="${escapeHTML(cleanImg)}" alt="Diagram" onclick="openImgModal(event, '${escapeHTML(cleanImg)}')" />` : "";
-
-        return `
-          <div class="qa-card" id="card-${originalIdx}">
-            <div class="question-box" onclick="toggleBox(${originalIdx})">
-              <span class="q-num">#${originalIdx + 1}</span>
-              <div class="q-content">
-                <div class="q-text">${escapeHTML(item.Question)}</div>
-                ${imgTag}
-              </div>
-              <span class="icon">▼</span>
-            </div>
-            <div class="answer-box">
-              <div class="a-text">Answer: ${escapeHTML(item.Answer)}</div>
-              <div class="card-actions">
-                <button class="btn-sm btn-photo-card" onclick="triggerCardPhoto(${originalIdx})">📷 ${item.Image ? "Change Photo" : "Add Photo"}</button>
-                <button class="btn-sm btn-edit" onclick="startEdit(${originalIdx})">Edit</button>
-                <button class="btn-sm btn-delete" onclick="deleteQA(${originalIdx})">Delete</button>
-              </div>
-            </div>
-          </div>`;
+        const imgTag = item.Image
+          ? '<img class="q-img" src="" data-raw-img="' + escapeHTML(item.Image) + '" alt="Diagram" onclick="openModalByIdx(event, ' + originalIdx + ')" />'
+          : "";
+        return '<div class="qa-card" id="card-' + originalIdx + '">' +
+          '<div class="question-box" onclick="toggleBox(' + originalIdx + ')">' +
+            '<span class="q-num">#' + (originalIdx + 1) + '</span>' +
+            '<div class="q-content">' +
+              '<div class="q-text">' + escapeHTML(item.Question) + '</div>' +
+              imgTag +
+            '</div>' +
+            '<span class="icon">▼</span>' +
+          '</div>' +
+          '<div class="answer-box">' +
+            '<div class="a-text">Answer: ' + escapeHTML(item.Answer) + '</div>' +
+            '<div class="card-actions">' +
+              '<button class="btn-sm btn-photo-card" onclick="triggerCardPhoto(' + originalIdx + ')">📷 ' + (item.Image ? "Change Photo" : "Add Photo") + '</button>' +
+              '<button class="btn-sm btn-edit" onclick="startEdit(' + originalIdx + ')">Edit</button>' +
+              '<button class="btn-sm btn-delete" onclick="deleteQA(' + originalIdx + ')">Delete</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
       }).join("");
+      hydrateAllImages();
+    }
+
+    function renderPhotos() {
+      const container = document.getElementById("photoGridContainer");
+      const term = document.getElementById("photoSearchInput").value.toLowerCase();
+
+      const photoItems = allQuestions
+        .map((item, originalIdx) => ({ item, originalIdx }))
+        .filter(({ item, originalIdx }) =>
+          item.Image && (
+            String(item.Question || "").toLowerCase().includes(term) ||
+            ("#" + (originalIdx + 1)).includes(term)
+          )
+        );
+
+      if (!photoItems.length) {
+        container.innerHTML = '<div class="status">No photos uploaded yet. Add a photo to any question in Study & Add!</div>';
+        return;
+      }
+
+      container.innerHTML = '<div class="photo-grid">' + photoItems.map(({ item, originalIdx }) => {
+        const firstLine = String(item.Question || "").split("\n")[0];
+        return '<div class="photo-card">' +
+          '<img src="" data-raw-img="' + escapeHTML(item.Image) + '" alt="Q#' + (originalIdx + 1) + '" onclick="openModalByIdx(event, ' + originalIdx + ')" />' +
+          '<div class="photo-meta">' +
+            '<div class="photo-title">#' + (originalIdx + 1) + ' • ' + escapeHTML(firstLine) + '</div>' +
+            '<div class="photo-actions">' +
+              '<button class="btn-view-full" onclick="openModalByIdx(event, ' + originalIdx + ')">Full View</button>' +
+              '<button class="btn-view-full" onclick="jumpToQuestion(' + originalIdx + ')">Go to Q#' + (originalIdx + 1) + '</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }).join("") + '</div>';
+      hydrateAllImages();
+    }
+
+    function jumpToQuestion(idx) {
+      switchMode("study");
+      setTimeout(() => {
+        const card = document.getElementById("card-" + idx);
+        if (card) {
+          card.classList.add("open");
+          card.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }, 100);
     }
 
     function toggleBox(idx) {
@@ -558,22 +564,24 @@
         const lines = String(item.Question || "").split("\n").map(l => l.trim()).filter(Boolean);
         const optionLines = lines.filter(l => /^[•\-*]?\s*[A-Da-d][).]/.test(l));
         const stemLines = lines.filter(l => !/^[•\-*]?\s*[A-Da-d][).]/.test(l));
-        const imgTag = item.Image ? `<img class="q-img" src="${escapeHTML(item.Image)}" alt="Diagram" />` : "";
+        const imgTag = item.Image
+          ? '<img class="q-img" src="" data-raw-img="' + escapeHTML(item.Image) + '" alt="Diagram" onclick="openModalByIdx(event, ' + qIdx + ')" />'
+          : "";
 
         const buttonsHtml = optionLines.length
           ? optionLines.map(opt => {
               const cleanOpt = opt.replace(/^[•\-*]\s*/, "");
-              return `<button class="option-btn" data-opt="${escapeHTML(cleanOpt)}" onclick="checkMockAnswer(this, ${qIdx})">${escapeHTML(cleanOpt)}</button>`;
+              return '<button class="option-btn" data-opt="' + escapeHTML(cleanOpt) + '" onclick="checkMockAnswer(this, ' + qIdx + ')">' + escapeHTML(cleanOpt) + '</button>';
             }).join("")
-          : `<button class="option-btn" onclick="this.innerText='Answer: ' + escapeHTML(allQuestions[${qIdx}].Answer)">Tap to Reveal Answer</button>`;
+          : '<button class="option-btn" onclick="this.innerText=\'Answer: \' + escapeHTML(allQuestions[' + qIdx + '].Answer)">Tap to Reveal Answer</button>';
 
-        return `
-          <div class="test-card" id="test-card-${qIdx}">
-            <div style="font-weight: 600; margin-bottom: 8px; white-space: pre-wrap;">#${qIdx + 1}. ${escapeHTML(stemLines.join("\n"))}</div>
-            ${imgTag}
-            ${buttonsHtml}
-          </div>`;
+        return '<div class="test-card" id="test-card-' + qIdx + '">' +
+          '<div style="font-weight: 600; margin-bottom: 8px; white-space: pre-wrap;">#' + (qIdx + 1) + '. ' + escapeHTML(stemLines.join("\n")) + '</div>' +
+          imgTag +
+          buttonsHtml +
+        '</div>';
       }).join("");
+      hydrateAllImages();
     }
 
     function checkMockAnswer(btn, qIdx) {
@@ -598,7 +606,7 @@
           }
         });
       }
-      document.getElementById("scoreBanner").innerText = `Score: ${score} / ${allQuestions.length} (Answered: ${answeredCount})`;
+      document.getElementById("scoreBanner").innerText = "Score: " + score + " / " + allQuestions.length + " (Answered: " + answeredCount + ")";
     }
 
     function escapeHTML(str) {
