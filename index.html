@@ -184,22 +184,58 @@
       return match ? match[0] : "";
     }
 
-    async function fetchDriveImage(rawUrl) {
+       async function fetchDriveImage(rawUrl) {
       const str = String(rawUrl || "").trim();
       if (!str) return "";
       if (str.startsWith("data:image")) return str;
       const fileId = extractDriveId(str);
       if (!fileId) return str;
-      if (imgCache[fileId]) return imgCache[fileId];
+      if (imgCache[fileId] && imgCache[fileId].startsWith("data:image")) {
+        return imgCache[fileId];
+      }
 
-      const res = await fetch(SCRIPT_URL + "?imgId=" + fileId);
+      const res = await fetch(SCRIPT_URL + "?imgId=" + encodeURIComponent(fileId) + "&t=" + Date.now());
       const data = await res.json();
+      if (data.error) {
+        alert("Drive Image Error: " + data.error);
+        return "";
+      }
       if (data.dataUrl) {
         imgCache[fileId] = data.dataUrl;
         return data.dataUrl;
       }
-      return str;
+      return "";
     }
+
+    async function openModalByIdx(event, idx) {
+      if (event) event.stopPropagation();
+      const item = allQuestions[idx];
+      if (!item || !item.Image) return;
+
+      const modal = document.getElementById("imgModal");
+      const modalImg = document.getElementById("modalImg");
+      const modalCaption = document.getElementById("modalCaption");
+      const firstLine = String(item.Question || "").split("\n")[0];
+
+      modalImg.style.display = "none";
+      modalImg.src = "";
+      modalCaption.innerText = "Loading diagram for #" + (idx + 1) + "...";
+      modal.classList.add("active");
+
+      try {
+        const resolved = await fetchDriveImage(item.Image);
+        if (resolved) {
+          modalImg.src = resolved;
+          modalImg.style.display = "block";
+          modalCaption.innerText = "#" + (idx + 1) + ": " + firstLine;
+        } else {
+          modalCaption.innerText = "Image not found in Drive for #" + (idx + 1);
+        }
+      } catch (err) {
+        modalCaption.innerText = "Failed to load diagram: " + err.message;
+      }
+    }
+
 
     function hydrateAllImages() {
       document.querySelectorAll("img[data-raw-img]").forEach(async (imgEl) => {
@@ -214,28 +250,8 @@
       });
     }
 
-    async function openModalByIdx(event, idx) {
-      if (event) event.stopPropagation();
-      const item = allQuestions[idx];
-      if (!item || !item.Image) return;
-
-      const modal = document.getElementById("imgModal");
-      const modalImg = document.getElementById("modalImg");
-      const modalCaption = document.getElementById("modalCaption");
-      const firstLine = String(item.Question || "").split("\n")[0];
-
-      modalImg.src = "";
-      modalCaption.innerText = "Loading diagram for #" + (idx + 1) + "...";
-      modal.classList.add("active");
-
-      try {
-        const resolved = await fetchDriveImage(item.Image);
-        modalImg.src = resolved;
-        modalCaption.innerText = "#" + (idx + 1) + ": " + firstLine;
-      } catch (err) {
-        modalCaption.innerText = "Failed to load diagram.";
-      }
-    }
+   
+    
 
     function closeImgModal() {
       document.getElementById("imgModal").classList.remove("active");
