@@ -19,7 +19,7 @@
     .mode-btn { flex: 1; padding: 8px 6px; border: none; border-radius: 6px; font-weight: 600; font-size: 13px; cursor: pointer; background: transparent; color: #4b5563; }
     .mode-btn.active { background: #ffffff; color: #111827; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
 
-    .form-card { background: #ffffff; padding: 16px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); margin-bottom: 18px; }
+    .form-card { background: #ffffff; padding: 16px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); margin-bottom: 14px; }
     input, textarea { width: 100%; padding: 10px 12px; margin-bottom: 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; outline: none; line-height: 1.4; }
     input:focus, textarea:focus { border-color: #2563eb; }
     textarea.duplicate-border { border-color: #dc2626; background: #fef2f2; }
@@ -40,6 +40,7 @@
     .btn-primary { background: #2563eb; color: #fff; flex: 1; }
     .btn-primary:disabled { background: #93c5fd; cursor: not-allowed; }
     .btn-cancel { background: #e5e7eb; color: #374151; display: none; }
+    .btn-toggle-list { width: 100%; background: #ffffff; border: 1px solid #d1d5db; color: #1f2937; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
 
     .toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
     .toolbar input { margin-bottom: 0; background: #fff; }
@@ -60,6 +61,7 @@
 
     .card-actions { display: flex; gap: 8px; justify-content: flex-end; border-top: 1px dashed #bbf7d0; padding-top: 10px; flex-wrap: wrap; }
     .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 5px; font-weight: 600; cursor: pointer; }
+    .btn-view-img { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
     .btn-photo-card { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
     .btn-edit { background: #e0e7ff; color: #1d4ed8; }
     .btn-delete { background: #fee2e2; color: #b91c1c; }
@@ -79,12 +81,6 @@
     .btn-view-full { flex: 1; background: #eff6ff; color: #1d4ed8; padding: 6px; font-size: 11px; border-radius: 5px; text-align: center; }
 
     .status { text-align: center; color: #6b7280; font-size: 14px; padding: 24px 0; }
-
-    .img-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 9999; flex-direction: column; justify-content: center; align-items: center; padding: 16px; }
-    .img-modal.active { display: flex; }
-    .img-modal img { max-width: 100%; max-height: 78vh; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
-    .img-modal-caption { color: #f3f4f6; font-size: 14px; margin-top: 12px; text-align: center; max-width: 600px; }
-    .img-modal-close { position: absolute; top: 16px; right: 16px; background: #fff; color: #111; border: none; border-radius: 999px; width: 38px; height: 38px; font-size: 18px; font-weight: 700; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -127,12 +123,18 @@
         </div>
       </div>
 
-      <div class="toolbar">
-        <input type="text" id="searchInput" placeholder="Search questions, options, or #number..." oninput="filterQA()" />
-        <button class="btn-refresh" onclick="loadQA()" title="Reload">↻</button>
-      </div>
+      <button type="button" class="btn-toggle-list" id="toggleListBtn" onclick="toggleSavedList()">
+        Show Saved Questions (0)
+      </button>
 
-      <div id="qaList"><div class="status">Loading questions...</div></div>
+      <div id="savedQuestionsBox" style="display: none;">
+        <div class="toolbar">
+          <input type="text" id="searchInput" placeholder="Search questions, options, or #number..." oninput="filterQA()" />
+          <button class="btn-refresh" onclick="loadQA()" title="Reload">↻</button>
+        </div>
+
+        <div id="qaList"><div class="status">Loading questions...</div></div>
+      </div>
     </div>
 
     <div id="testView" style="display: none;">
@@ -140,6 +142,9 @@
       <div id="testList"></div>
     </div>
 
+    <div id="photosView" style="display: none;">
+      <div class="toolbar">
+        <input type="text" id="photoSearchInput" placeholder="Search photos by question or #number..." oninput="renderPhotos()" />
     <div id="photosView" style="display: none;">
       <div class="toolbar">
         <input type="text" id="photoSearchInput" placeholder="Search photos by question or #number..." oninput="renderPhotos()" />
@@ -151,14 +156,8 @@
 
   <input type="file" id="cardFilePicker" accept="image/*" hidden onchange="handleCardPhotoUpload(event)" />
 
-  <div class="img-modal" id="imgModal" onclick="closeImgModal()">
-    <button class="img-modal-close" onclick="closeImgModal()">✕</button>
-    <img id="modalImg" src="" alt="Full Diagram" onclick="event.stopPropagation()" />
-    <div class="img-modal-caption" id="modalCaption"></div>
-  </div>
-
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyb761oz3VLs0exXc1Ig790LKv_bkAB_8SdKvrB3CM9a_ZCauFOyT3Z4jpQ7oA5oFuY/exec";
+    const SCRIPT_URL = "PASTE_YOUR_DEPLOYED_EXEC_URL_HERE";
     let allQuestions = [];
     let imgCache = {};
     let score = 0, answeredCount = 0;
@@ -175,6 +174,16 @@
 
       if (mode === "test") startMockTest();
       if (mode === "photos") renderPhotos();
+    }
+
+    function toggleSavedList(forceShow) {
+      const box = document.getElementById("savedQuestionsBox");
+      const btn = document.getElementById("toggleListBtn");
+      const shouldShow = forceShow !== undefined ? forceShow : box.style.display === "none";
+      box.style.display = shouldShow ? "block" : "none";
+      btn.innerText = shouldShow
+        ? "Hide Saved Questions"
+        : "Show Saved Questions (" + allQuestions.length + ")";
     }
 
     function extractDriveId(raw) {
@@ -222,7 +231,7 @@
       });
     }
 
-        function openModalByIdx(event, idx) {
+    async function openModalByIdx(event, idx) {
       if (event) {
         event.stopPropagation();
         event.preventDefault();
@@ -230,7 +239,6 @@
       const item = allQuestions[idx];
       if (!item || !item.Image) return;
 
-      // Auto-create full-screen modal if not already present
       let modal = document.getElementById("imgModal");
       if (!modal) {
         modal = document.createElement("div");
@@ -244,8 +252,8 @@
           '</div>' +
           '<div id="modalCaption" style="color:#f3f4f6;font-size:14px;margin-top:12px;text-align:center;max-width:90%;"></div>' +
           '<div style="display:flex;gap:10px;margin-top:12px;" onclick="event.stopPropagation()">' +
-            '<button onclick="toggleZoomModal()" style="background:#2563eb;color:#fff;border:none;padding:8px 16px;border-radius:6px;font-weight:600;font-size:13px;">🔍 Zoom In / Out</button>' +
-            '<a id="modalDownloadBtn" download="diagram.jpg" style="background:#16a34a;color:#fff;text-decoration:none;padding:8px 16px;border-radius:6px;font-weight:600;font-size:13px;">⬇️ Save to Phone</a>' +
+            '<button onclick="toggleZoomModal()" style="background:#2563eb;color:#fff;border:none;padding:8px 16px;border-radius:6px;font-weight:600;font-size:13px;">Zoom In / Out</button>' +
+            '<a id="modalDownloadBtn" download="diagram.jpg" style="background:#16a34a;color:#fff;text-decoration:none;padding:8px 16px;border-radius:6px;font-weight:600;font-size:13px;">Save to Phone</a>' +
           '</div>';
         document.body.appendChild(modal);
       }
@@ -255,23 +263,27 @@
       const dlBtn = document.getElementById("modalDownloadBtn");
       const firstLine = String(item.Question || "").split("\n")[0];
 
-      // Grab the already-loaded image directly from the card for instant opening
-      const cardImg = document.querySelector(`#card-${idx} img, #test-card-${idx} img`);
-      const fileId = extractDriveId(item.Image);
-      const readySrc = (cardImg && cardImg.src && cardImg.src.startsWith("data:image"))
-        ? cardImg.src
-        : (imgCache[fileId] || item.Image);
-
       modalImg.style.transform = "scale(1)";
       modalImg.dataset.zoomed = "false";
-      modalImg.src = readySrc;
-      modalImg.style.display = "block";
-      modalCaption.innerText = "#" + (idx + 1) + ": " + firstLine;
-      if (dlBtn) {
-        dlBtn.href = readySrc;
-        dlBtn.download = "Question_" + (idx + 1) + "_Diagram.jpg";
-      }
+      modalImg.src = "";
+      modalCaption.innerText = "Loading image for #" + (idx + 1) + "...";
       modal.style.display = "flex";
+
+      try {
+        const resolved = await fetchDriveImage(item.Image);
+        if (resolved) {
+          modalImg.src = resolved;
+          modalCaption.innerText = "#" + (idx + 1) + ": " + firstLine;
+          if (dlBtn) {
+            dlBtn.href = resolved;
+            dlBtn.download = "Question_" + (idx + 1) + "_Diagram.jpg";
+          }
+        } else {
+          modalCaption.innerText = "Image not found for #" + (idx + 1);
+        }
+      } catch (err) {
+        modalCaption.innerText = "Failed to load image: " + err.message;
+      }
     }
 
     function toggleZoomModal() {
@@ -285,6 +297,24 @@
     function closeImgModal() {
       const modal = document.getElementById("imgModal");
       if (modal) modal.style.display = "none";
+    }
+
+    function compressImage(file, callback) {
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          const maxW = 800;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          callback(canvas.toDataURL("image/jpeg", 0.75));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
     }
 
     function handleImageFile(e) {
@@ -362,7 +392,6 @@
       document.getElementById("filePicker").value = "";
       updatePreview("");
     }
-
     function normalizeText(str) {
       return String(str || "").trim().toLowerCase().replace(/\s+/g, " ");
     }
@@ -402,6 +431,12 @@
         if (!Array.isArray(data)) throw new Error("Invalid response format");
         allQuestions = data;
         document.getElementById("totalBadge").innerText = allQuestions.length + " Questions";
+
+        const isListVisible = document.getElementById("savedQuestionsBox").style.display !== "none";
+        document.getElementById("toggleListBtn").innerText = isListVisible
+          ? "Hide Saved Questions"
+          : "Show Saved Questions (" + allQuestions.length + ")";
+
         filterQA();
         checkDuplicate();
         if (document.getElementById("photosView").style.display === "block") {
@@ -422,6 +457,10 @@
         const imgTag = item.Image
           ? '<img class="q-img" src="" data-raw-img="' + escapeHTML(item.Image) + '" alt="Diagram" onclick="openModalByIdx(event, ' + originalIdx + ')" />'
           : "";
+        const viewImgBtn = item.Image
+          ? '<button class="btn-sm btn-view-img" onclick="openModalByIdx(event, ' + originalIdx + ')">View Image</button>'
+          : "";
+
         return '<div class="qa-card" id="card-' + originalIdx + '">' +
           '<div class="question-box" onclick="toggleBox(' + originalIdx + ')">' +
             '<span class="q-num">#' + (originalIdx + 1) + '</span>' +
@@ -434,6 +473,7 @@
           '<div class="answer-box">' +
             '<div class="a-text">Answer: ' + escapeHTML(item.Answer) + '</div>' +
             '<div class="card-actions">' +
+              viewImgBtn +
               '<button class="btn-sm btn-photo-card" onclick="triggerCardPhoto(' + originalIdx + ')">' + (item.Image ? "Change Photo" : "Add Photo") + '</button>' +
               '<button class="btn-sm btn-edit" onclick="startEdit(' + originalIdx + ')">Edit</button>' +
               '<button class="btn-sm btn-delete" onclick="deleteQA(' + originalIdx + ')">Delete</button>' +
@@ -480,6 +520,7 @@
 
     function jumpToQuestion(idx) {
       switchMode("study");
+      toggleSavedList(true);
       setTimeout(() => {
         const card = document.getElementById("card-" + idx);
         if (card) {
@@ -648,3 +689,4 @@
   </script>
 </body>
 </html>
+
