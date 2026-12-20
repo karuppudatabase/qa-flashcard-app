@@ -287,15 +287,17 @@
         listEl.innerHTML = '<div class="status">Failed to load data. Check your Apps Script /exec URL.</div>';
       }
     }
-    function fixDriveUrl(url) {
+       function fixDriveUrl(url) {
       const str = String(url || "").trim();
       if (!str) return "";
+      if (str.startsWith("data:image")) return str;
       const match = str.match(/[-\w]{25,}/);
-      if (match && (str.includes("https://google.com") || str.includes("google.com"))) {
+      if (match && str.includes("google.com")) {
         return `https://google.com{match[0]}&sz=w1200`;
       }
       return str;
     }
+
 
     function openImgModal(event, src) {
       event.stopPropagation(); // Prevents closing/opening the answer box when tapping the diagram
