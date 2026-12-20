@@ -382,12 +382,42 @@
 
 
 
-       function openImgModal(event, src, caption) {
+         async function openImgModal(event, rawUrl, caption) {
       if (event) event.stopPropagation();
-      document.getElementById("modalImg").src = fixDriveUrl(src);
-      document.getElementById("modalCaption").innerText = caption || "";
-      document.getElementById("imgModal").classList.add("active");
+      const modal = document.getElementById("imgModal");
+      const modalImg = document.getElementById("modalImg");
+      const modalCaption = document.getElementById("modalCaption");
+
+      modalCaption.innerText = "Loading full diagram...";
+      modalImg.src = "";
+      modal.classList.add("active");
+
+      const str = String(rawUrl || "").trim();
+      if (str.startsWith("data:image")) {
+        modalImg.src = str;
+        modalCaption.innerText = caption || "";
+        return;
+      }
+
+      const match = str.match(/[-\w]{25,}/);
+      if (match) {
+        try {
+          const res = await fetch(SCRIPT_URL + "?imgId=" + match[0]);
+          const data = await res.json();
+          if (data.dataUrl) {
+            modalImg.src = data.dataUrl;
+            modalCaption.innerText = caption || "";
+            return;
+          }
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      modalImg.src = str;
+      modalCaption.innerText = caption || "";
     }
+
 
 
     function closeImgModal() {
