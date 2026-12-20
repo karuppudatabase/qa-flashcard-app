@@ -20,8 +20,8 @@
     .mode-btn.active { background: #ffffff; color: #111827; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
 
     .form-card { background: #ffffff; padding: 16px; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); margin-bottom: 18px; }
-    input, textarea, select { width: 100%; padding: 10px 12px; margin-bottom: 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; outline: none; line-height: 1.4; }
-    input:focus, textarea:focus, select:focus { border-color: #2563eb; }
+    input, textarea { width: 100%; padding: 10px 12px; margin-bottom: 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; outline: none; line-height: 1.4; }
+    input:focus, textarea:focus { border-color: #2563eb; }
     textarea.duplicate-border { border-color: #dc2626; background: #fef2f2; }
     .dup-hint { display: none; background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; padding: 8px 12px; border-radius: 6px; font-size: 13px; margin-bottom: 10px; }
 
@@ -95,7 +95,6 @@
           <label class="btn-img">📷 Photo<input type="file" id="filePicker" accept="image/*" hidden onchange="handleImageFile(event)" /></label>
         </div>
 
-        <!-- Preview + Direct Attach to Existing Question # -->
         <div class="preview-box" id="previewBox">
           <img id="previewImg" src="" alt="Preview" />
           <button type="button" class="btn-clear-img" onclick="clearImage()">✕ Remove</button>
@@ -126,11 +125,10 @@
     </div>
   </div>
 
-  <!-- Hidden file input for 1-tap photo upload on any card -->
   <input type="file" id="cardFilePicker" accept="image/*" hidden onchange="handleCardPhotoUpload(event)" />
 
   <script>
-    const API_URL = "https://sheetdb.io/api/v1/8vohxrmvopg0i";
+    const SCRIPT_URL = "https://script.google.com/home/projects/11hU0epoAXX1AQO3kK5VBltNI9JHxLBDL6243fWMHToifcHXRjKRzlrHP/edit";
     let allQuestions = [];
     let score = 0, answeredCount = 0;
     let activeCardIdx = null;
@@ -149,22 +147,18 @@
         const img = new Image();
         img.onload = function() {
           const canvas = document.createElement("canvas");
-          const maxW = 240;
+          const maxW = 800;
           const scale = Math.min(1, maxW / img.width);
           canvas.width = img.width * scale;
           canvas.height = img.height * scale;
           canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-          const compressed = canvas.toDataURL("image/jpeg", 0.45);
-          if (compressed.length > 45000) {
-            alert("Photo is too large for Google Sheets. Try a smaller image.");
-            return;
-          }
-          callback(compressed);
+          callback(canvas.toDataURL("image/jpeg", 0.75));
         };
         img.src = ev.target.result;
       };
       reader.readAsDataURL(file);
     }
+
     function handleImageFile(e) {
       const file = e.target.files[0];
       if (!file) return;
