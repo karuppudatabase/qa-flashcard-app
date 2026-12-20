@@ -128,7 +128,7 @@
   <input type="file" id="cardFilePicker" accept="image/*" hidden onchange="handleCardPhotoUpload(event)" />
 
   <script>
-    const SCRIPT_URL = "https://script.google.com/home/projects/11hU0epoAXX1AQO3kK5VBltNI9JHxLBDL6243fWMHToifcHXRjKRzlrHP";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyb761oz3VLs0exXc1Ig790LKv_bkAB_8SdKvrB3CM9a_ZCauFOyT3Z4jpQ7oA5oFuY/exec";
     let allQuestions = [];
     let score = 0, answeredCount = 0;
     let activeCardIdx = null;
@@ -192,7 +192,7 @@
       }
       const btn = document.getElementById("attachBtn");
       btn.disabled = true;
-      btn.innerText = "Attaching...";
+      btn.innerText = "Saving to Drive...";
       await savePhotoOnly(qNum - 1, img);
       btn.disabled = false;
       btn.innerText = "⚡ Add Photo to Q#";
@@ -204,16 +204,16 @@
       const item = allQuestions[idx];
       if (!item) return;
       try {
-        const res = await fetch(`${API_URL}/Question/${encodeURIComponent(item.Question)}`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ data: { Image: imgData } })
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "photo", row: item.row, image: imgData })
         });
-        if (!res.ok) throw new Error(await res.text());
+        const result = await res.json();
+        if (result.status !== "photo_saved") throw new Error("Upload failed");
         await loadQA();
-        alert(`Photo added to Question #${idx + 1}!`);
+        alert(`Photo saved to Google Drive and attached to Question #${idx + 1}!`);
       } catch (err) {
-        alert("Failed to attach photo: " + err.message);
+        alert("Failed to save photo to Drive: " + err.message);
       }
     }
 
@@ -267,13 +267,13 @@
       const listEl = document.getElementById("qaList");
       listEl.innerHTML = '<div class="status">Loading questions...</div>';
       try {
-        const res = await fetch(API_URL);
+        const res = await fetch(SCRIPT_URL);
         allQuestions = await res.json();
         document.getElementById("totalBadge").innerText = allQuestions.length + " Questions";
         filterQA();
         checkDuplicate();
       } catch (err) {
-        listEl.innerHTML = '<div class="status">Failed to load data. Check your SheetDB API URL.</div>';
+        listEl.innerHTML = '<div class="status">Failed to load data. Check your Apps Script /exec URL.</div>';
       }
     }
 
@@ -303,8 +303,7 @@
                 <button class="btn-sm btn-delete" onclick="deleteQA(${originalIdx})">Delete</button>
               </div>
             </div>
-          </div>
-        `;
+          </div>`;
       }).join("");
     }
 
@@ -324,25 +323,17 @@
       if (findDuplicateIndex(q, editIdx !== "" ? Number(editIdx) : -1) !== -1) return alert("Already added.");
 
       btn.disabled = true;
-      btn.innerText = editIdx !== "" ? "Updating..." : "Saving...";
+      btn.innerText = editIdx !== "" ? "Updating..." : "Saving to Drive & Sheet...";
+
+      const payload = editIdx !== ""
+        ? { action: "edit", row: allQuestions[Number(editIdx)].row, question: q, answer: a, image: img }
+        : { action: "add", question: q, answer: a, image: img };
 
       try {
-        let res;
-        if (editIdx !== "") {
-          const oldQ = allQuestions[Number(editIdx)].Question;
-          res = await fetch(`${API_URL}/Question/${encodeURIComponent(oldQ)}`, {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ data: { Question: q, Answer: a, Image: img } })
-          });
-        } else {
-          res = await fetch(API_URL, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ data: [{ Question: q, Answer: a, Image: img }] })
-          });
-        }
-        if (!res.ok) throw new Error(await res.text());
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify(payload)
+        });
         resetForm();
         await loadQA();
       } catch (err) {
@@ -379,9 +370,11 @@
 
     async function deleteQA(idx) {
       if (!confirm("Delete Question #" + (idx + 1) + " permanently?")) return;
-      const qText = allQuestions[idx].Question;
       try {
-        await fetch(`${API_URL}/Question/${encodeURIComponent(qText)}`, { method: "DELETE" });
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "delete", row: allQuestions[idx].row })
+        });
         await loadQA();
       } catch (err) {
         alert("Error deleting from Google Sheet.");
@@ -429,8 +422,7 @@
             <div style="font-weight: 600; margin-bottom: 8px; white-space: pre-wrap;">#${qIdx + 1}. ${escapeHTML(stemLines.join("\n"))}</div>
             ${imgTag}
             ${buttonsHtml}
-          </div>
-        `;
+          </div>`;
       }).join("");
     }
 
@@ -472,4 +464,3 @@
   </script>
 </body>
 </html>
-
