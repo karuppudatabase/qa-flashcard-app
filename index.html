@@ -70,6 +70,12 @@
     .option-btn.wrong { background: #fee2e2; border-color: #ef4444; color: #7f1d1d; }
     .score-banner { background: #1e3a8a; color: #fff; padding: 14px; border-radius: 8px; text-align: center; font-weight: 700; margin-bottom: 14px; }
     .status { text-align: center; color: #6b7280; font-size: 14px; padding: 24px 0; }
+        .q-img { cursor: zoom-in; }
+    .img-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 9999; justify-content: center; align-items: center; padding: 16px; }
+    .img-modal.active { display: flex; }
+    .img-modal img { max-width: 100%; max-height: 90vh; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
+    .img-modal-close { position: absolute; top: 16px; right: 16px; background: #fff; color: #111; border: none; border-radius: 999px; width: 36px; height: 36px; font-size: 18px; font-weight: 700; cursor: pointer; }
+
   </style>
 </head>
 <body>
@@ -124,6 +130,11 @@
       <div id="testList"></div>
     </div>
   </div>
+    <div class="img-modal" id="imgModal" onclick="closeImgModal()">
+    <button class="img-modal-close" onclick="closeImgModal()">✕</button>
+    <img id="modalImg" src="" alt="Full Diagram" onclick="event.stopPropagation()" />
+  </div>
+
 
   <input type="file" id="cardFilePicker" accept="image/*" hidden onchange="handleCardPhotoUpload(event)" />
 
@@ -276,6 +287,26 @@
         listEl.innerHTML = '<div class="status">Failed to load data. Check your Apps Script /exec URL.</div>';
       }
     }
+    function fixDriveUrl(url) {
+      const str = String(url || "").trim();
+      if (!str) return "";
+      const match = str.match(/[-\w]{25,}/);
+      if (match && (str.includes("https://google.com") || str.includes("google.com"))) {
+        return `https://google.com{match[0]}&sz=w1200`;
+      }
+      return str;
+    }
+
+    function openImgModal(event, src) {
+      event.stopPropagation(); // Prevents closing/opening the answer box when tapping the diagram
+      document.getElementById("modalImg").src = src;
+      document.getElementById("imgModal").classList.add("active");
+    }
+
+    function closeImgModal() {
+      document.getElementById("imgModal").classList.remove("active");
+      document.getElementById("modalImg").src = "";
+    }
 
     function renderQA(items) {
       const container = document.getElementById("qaList");
@@ -284,7 +315,9 @@
         return;
       }
       container.innerHTML = items.map(({ item, originalIdx }) => {
-        const imgTag = item.Image ? `<img class="q-img" src="${escapeHTML(item.Image)}" alt="Diagram" />` : "";
+           const cleanImg = fixDriveUrl(item.Image);
+    const imgTag = cleanImg ? `<img class="q-img" src="${escapeHTML(cleanImg)}" alt="Diagram" onclick="openImgModal(event, '${escapeHTML(cleanImg)}')" />` : "";
+
         return `
           <div class="qa-card" id="card-${originalIdx}">
             <div class="question-box" onclick="toggleBox(${originalIdx})">
