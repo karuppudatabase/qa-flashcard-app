@@ -1,4 +1,4 @@
-const SCRIPT_URL = "PASTE_YOUR_DEPLOYED_EXEC_URL_HERE";
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyb761oz3VLs0exXc1Ig790LKv_bkAB_8SdKvrB3CM9a_ZCauFOyT3Z4jpQ7oA5oFuY/exec";
 let allQuestions = [], imgCache = {}, score = 0, answeredCount = 0, activeCardIdx = null;
 
 function switchMode(mode) {
