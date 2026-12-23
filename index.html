@@ -25,7 +25,7 @@
     <div id="studyView">
       <div class="form-card">
         <input type="hidden" id="editIdx" value="" />
-        <textarea id="qInput" rows="4" placeholder="Enter new question (with options A, B, C, D)..." oninput="checkDuplicate()"></textarea>
+        <textarea id="qInput" rows="4" placeholder="Enter question (Tamil, English, or options A, B, C, D)..." oninput="checkDuplicate()"></textarea>
         <div class="dup-hint" id="dupHint"></div>
 
         <div class="img-row">
@@ -43,8 +43,15 @@
         </div>
 
         <input type="text" id="aInput" placeholder="Enter correct answer..." />
-        <div class="btn-row">
-          <button class="btn-primary" id="saveBtn" onclick="saveQA()">+ Save New Question</button>
+
+        <div class="save-topic-row">
+          <input type="text" id="topicInput" list="topicSuggestions" placeholder="Topic (e.g. Tamil, English)" />
+          <datalist id="topicSuggestions">
+            <option value="Tamil"></option>
+            <option value="English"></option>
+            <option value="General"></option>
+          </datalist>
+          <button class="btn-primary" id="saveBtn" onclick="saveQA()">+ Save Question</button>
           <button class="btn-cancel" id="cancelBtn" onclick="resetForm()">Cancel</button>
         </div>
       </div>
@@ -54,8 +61,11 @@
       </button>
 
       <div id="savedQuestionsBox" style="display: none;">
+        <select id="studyTopicFilter" onchange="filterQA()">
+          <option value="ALL">All Topics</option>
+        </select>
         <div class="toolbar">
-          <input type="text" id="searchInput" placeholder="Search questions, options, or #number..." oninput="filterQA()" />
+          <input type="text" id="searchInput" placeholder="Search questions, topics, or #number..." oninput="filterQA()" />
           <button class="btn-refresh" onclick="loadQA()" title="Reload">↻</button>
         </div>
         <div id="qaList"><div class="status">Loading questions...</div></div>
@@ -63,6 +73,12 @@
     </div>
 
     <div id="testView" style="display: none;">
+      <div class="test-filter-box">
+        <label for="testTopicSelect">Select Topic for Mock Test:</label>
+        <select id="testTopicSelect" onchange="startMockTest()">
+          <option value="ALL">All Topics</option>
+        </select>
+      </div>
       <div class="score-banner" id="scoreBanner">Score: 0 / 0</div>
       <div id="testList"></div>
     </div>
